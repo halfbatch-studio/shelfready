@@ -14,6 +14,8 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  // Fresh listing checks per visitor IP per minute (cached results are free); see worker.mjs.
+  "ratelimits": [{ "name": "CHECK_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   "routes": [{ "pattern": "shelfready.dev", "custom_domain": true }],
   // Pull requests get a preview with its own URL; production stays on shelfready.dev and workers.dev stays off.
   "previews": {},

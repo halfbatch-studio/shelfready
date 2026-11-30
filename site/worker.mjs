@@ -11,7 +11,7 @@ const json = (body, status = 200, extra = {}) =>
     headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "cache-control": status === 200 ? `public, max-age=${CACHE_SECONDS}` : "no-store", ...extra },
   });
 
-async function check(request, ctx) {
+async function check(request, env, ctx) {
   const url = new URL(request.url);
   const input = url.searchParams.get("app") ?? "";
   const id = appIdFrom(input);
@@ -20,6 +20,12 @@ async function check(request, ctx) {
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit && !url.searchParams.has("fresh")) return hit;
+  // Abuse protection, not spam: each fresh check fetches Apple plus three of the developer's pages. Cached answers above don't count.
+  // Per visitor IP and per Cloudflare location (approximate by design); generous enough for shared office IPs.
+  if (env.CHECK_LIMIT) {
+    const { success } = await env.CHECK_LIMIT.limit({ key: request.headers.get("cf-connecting-ip") ?? "unknown" });
+    if (!success) return json({ error: "Too many checks in a minute. Wait a moment and try again." }, 429, { "retry-after": "60" });
+  }
   try {
     const report = await checkListing(id, { fetch: (u, init) => fetch(u, init), kb });
     const res = json(report);
@@ -37,7 +43,7 @@ export default {
     if (pathname === "/api/check") {
       if (request.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "GET" } });
       if (request.method !== "GET") return json({ error: "Use GET." }, 405);
-      return check(request, ctx);
+      return check(request, env, ctx);
     }
     if (pathname.startsWith("/api/")) return json({ error: "Not found." }, 404);
     return env.ASSETS.fetch(request);

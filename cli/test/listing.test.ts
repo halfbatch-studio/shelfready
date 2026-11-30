@@ -43,6 +43,10 @@ test("listing: parses the product page", () => {
   assert.equal(parseListing(appStorePage({ trader: "no" }), "1").trader, false);
   assert.equal(parseListing(appStorePage({ trader: "none" }), "1").trader, null);
   assert.throws(() => parseListing("<html>nothing</html>", "1"), /no App Store listing data/);
+  // Support only, no marketing website (kipple's listing): links go by icon and label, not position.
+  const supportOnly = parseListing(appStorePage({ website: null, support: "https://example.com/help" }), "1");
+  assert.equal(supportOnly.supportURL, "https://example.com/help");
+  assert.equal(supportOnly.websiteURL, undefined);
 });
 
 test("listing: a healthy German trader passes everything", async () => {
@@ -58,7 +62,7 @@ test("listing: broken links and a thin policy", async () => {
   assert.match(rule(r, "support.unreachable")[0]!.detail!, /ECONNREFUSED/);
   const thin = await checkListing("1234567890", { fetch: site({ "https://example.com/privacy": { body: "<p>We respect privacy.</p>" } }) });
   assert.deepEqual(["policy.thin", "policy.contact", "policy.date"].map((n) => rule(thin, n)[0]?.level), ["warn", "warn", "warn"]);
-  const none = await checkListing("1234567890", { fetch: site({}, { policy: null, links: ["https://example.com/"] }) });
+  const none = await checkListing("1234567890", { fetch: site({}, { policy: null, support: null }) });
   assert.equal(rule(none, "policy.missing")[0]?.level, "error");
   assert.equal(rule(none, "support.missing")[0]?.level, "error");
 });

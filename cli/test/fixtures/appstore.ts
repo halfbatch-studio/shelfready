@@ -1,5 +1,5 @@
 // The structure of apps.apple.com's embedded data as of November 2026, with made-up app details.
-export type Opts = { trader?: "yes" | "no" | "none"; address?: string; price?: number; iap?: boolean; privacy?: { type: string; cats: string[] }[]; policy?: string | null; links?: string[] };
+export type Opts = { trader?: "yes" | "no" | "none"; address?: string; price?: number; iap?: boolean; privacy?: { type: string; cats: string[] }[]; policy?: string | null; website?: string | null; support?: string | null };
 export function appStorePage(o: Opts = {}): string {
   const text = (rawText: string, type = "text/plain") => ({ $kind: "linkableText", linkableText: { $kind: "LinkableText", styledText: { $kind: "StyledText", rawText, rawTextType: type } } });
   const provider =
@@ -31,7 +31,17 @@ export function appStorePage(o: Opts = {}): string {
           title: "Example Notes",
           canonicalURL: "https://apps.apple.com/de/app/example-notes/id1234567890?l=en-GB",
           shelfMapping: {
-            description: { items: [{ developerLinks: (o.links ?? ["https://example.com/", "https://example.com/support"]).map((url) => ({ clickAction: { url } })) }] },
+            description: {
+              items: [
+                {
+                  // Only the links the developer filled in appear, each with an icon and a label (kipple has Support only).
+                  developerLinks: [
+                    ...(o.website === null ? [] : [{ $kind: "ProductPageLink", text: "Website", systemImageName: "safari", clickAction: { url: o.website ?? "https://example.com/" } }]),
+                    ...(o.support === null ? [] : [{ $kind: "ProductPageLink", text: "Support", systemImageName: "questionmark.circle", clickAction: { url: o.support ?? "https://example.com/support" } }]),
+                  ],
+                },
+              ],
+            },
             privacyHeader: { items: [{ bodyText: { linkedSubstrings: o.policy === null ? {} : { "developer's privacy policy": { url: o.policy ?? "https://example.com/privacy" } } } }] },
             privacyTypes: { items: (o.privacy ?? [{ type: "DATA_NOT_COLLECTED", cats: [] }]).map((p) => ({ $kind: "PrivacyType", identifier: p.type, categories: p.cats.map((c) => ({ identifier: c })) })) },
             information: { items: [{ title: "Size", items: [] }, ...(o.iap ? [{ title: "In-App Purchases", items: [] }] : []), ...provider] },

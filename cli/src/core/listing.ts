@@ -128,8 +128,14 @@ export function parseListing(html: string, id: string): ListingFacts {
     }
   }
 
-  const policy = Object.values((sm.privacyHeader?.items?.[0]?.bodyText?.linkedSubstrings ?? {}) as Record<string, Json>).map((a) => a?.url).find(Boolean);
-  const devLinks: string[] = (sm.description?.items?.[0]?.developerLinks ?? []).map((l: Json) => l?.clickAction?.url).filter(Boolean);
+  // Links carry an icon and a label; which ones appear depends on what the developer filled in, so never go by position.
+  const links: { icon: string; text: string; url: string }[] = [...(sm.description?.items?.[0]?.developerLinks ?? []), ...(sm.notPurchasedLinks?.items ?? [])]
+    .map((l: Json) => ({ icon: String(l?.systemImageName ?? ""), text: String(l?.text ?? l?.title ?? ""), url: String(l?.clickAction?.url ?? "") }))
+    .filter((l) => l.url);
+  const link = (icon: string, text: RegExp) => links.find((l) => l.icon === icon)?.url ?? links.find((l) => text.test(l.text))?.url;
+  const policy = Object.values((sm.privacyHeader?.items?.[0]?.bodyText?.linkedSubstrings ?? {}) as Record<string, Json>).map((a) => a?.url).find(Boolean) ?? link("hand.raised.fill", /privacy|datenschutz/i);
+  const support = link("questionmark.circle", /support|hilfe/i);
+  const website = link("safari", /website/i);
   const offer = product.offers ?? {};
   const price = typeof offer.price === "number" ? offer.price : offer.price != null ? Number(offer.price) : null;
 
@@ -145,8 +151,8 @@ export function parseListing(html: string, id: string): ListingFacts {
     inAppPurchases: info.some((i) => /In-App Purchases|In-App-Käufe/i.test(String(i.title ?? ""))),
     privacy: (sm.privacyTypes?.items ?? []).map((t: Json) => ({ type: String(t.identifier), categories: (t.categories ?? []).map((c: Json) => String(c.identifier)) })),
     ...(policy ? { privacyPolicyURL: String(policy) } : {}),
-    ...(devLinks[0] ? { websiteURL: devLinks[0] } : {}),
-    ...(devLinks[1] ? { supportURL: devLinks[1] } : {}),
+    ...(website ? { websiteURL: website } : {}),
+    ...(support ? { supportURL: support } : {}),
   };
 }
 

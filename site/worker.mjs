@@ -1,8 +1,10 @@
 // shelfready.dev: static pages from ./dist, plus two API routes.
 // /api/check?app=<App Store link or ID>: the same check as `shelf listing`, as JSON. Results are cached for an hour per app.
 //   Each fresh check adds anonymous counts (which checks passed or failed) to Analytics Engine: never the app, never the visitor.
-// /api/waitlist (POST): the hosted-version waitlist. Stores the email, the price answer and an optional note in KV, with consent.
+// /api/poll (POST): two optional questions (what hosted ShelfReady is worth, which store next), from the site, the CLI or the MCP server.
+//   Only the chosen options are counted. No email, no free text, nothing about the person.
 import { appIdFrom, checkListing } from "../cli/dist/core/listing.js";
+import { POLL_OPTIONS } from "../cli/dist/core/feedback.js";
 import kb from "./dist/kb.json";
 
 const CACHE_SECONDS = 3600;
@@ -55,37 +57,31 @@ async function check(request, env, ctx) {
   }
 }
 
-const PRICES = new Set(["free-only", "3", "5", "10", "company"]);
-const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[^\s@<>()[\]\\,;:"]{1,190}\.[a-z]{2,24}$/i;
+// The poll: two optional questions, answered on the website, with `shelf feedback` or the MCP tool. Options live in the CLI core.
+const POLL = { price: new Set(Object.keys(POLL_OPTIONS.price)), next: new Set(Object.keys(POLL_OPTIONS.next)) };
 
-async function waitlist(request, env) {
+async function poll(request, env) {
   const wantsHTML = !(request.headers.get("accept") ?? "").includes("application/json");
   const done = (ok, message, status = ok ? 200 : 400) =>
     wantsHTML
-      ? new Response(null, { status: 303, headers: { location: ok ? "/?joined=1#hosted" : `/?waitlist-error=${encodeURIComponent(message)}#hosted` } })
+      ? new Response(null, { status: 303, headers: { location: ok ? "/?answered=1#hosted" : `/?poll-error=${encodeURIComponent(message)}#hosted` } })
       : json(ok ? { ok: true } : { error: message }, status);
-
-  const type = request.headers.get("content-type") ?? "";
   let data;
   try {
+    const type = request.headers.get("content-type") ?? "";
     data = type.includes("application/json") ? await request.json() : Object.fromEntries(await request.formData());
   } catch {
-    return done(false, "Couldn't read the form. Try again.");
+    return done(false, "Couldn't read the answers. Try again.");
   }
-  // A field people don't see; bots fill it in. Pretend it worked.
-  if (String(data.website ?? "").trim()) return done(true);
-  if (await limited(request, env, "waitlist")) return done(false, "Too many tries in a minute. Wait a moment and try again.", 429);
-
-  const email = String(data.email ?? "").trim().toLowerCase();
+  if (String(data.website ?? "").trim()) return done(true); // honeypot: bots fill in the hidden field
   const price = String(data.price ?? "");
-  const note = String(data.note ?? "").trim().slice(0, 500);
-  if (!EMAIL.test(email) || email.length > 254) return done(false, "That email address doesn't look right.");
-  if (data.consent !== "yes" && data.consent !== true && data.consent !== "on") return done(false, "Tick the box so we may email you once when it's ready.");
-  if (price && !PRICES.has(price)) return done(false, "Pick one of the price options.");
-  if (!env.WAITLIST) return done(false, "The waitlist isn't set up yet. Email hello@shelfready.dev instead.", 503);
-
-  await env.WAITLIST.put(`waitlist:${email}`, JSON.stringify({ email, price: price || null, note: note || null, consent: "Email me once when hosted ShelfReady is ready.", at: new Date().toISOString() }));
-  count(env, "waitlist", ["waitlist", price || "no-answer"]);
+  const next = String(data.next ?? "");
+  if (!price && !next) return done(false, "Pick an answer first.");
+  if ((price && !POLL.price.has(price)) || (next && !POLL.next.has(next))) return done(false, "Pick one of the options.");
+  if (await limited(request, env, "poll")) return done(false, "Too many answers in a minute. Wait a moment and try again.", 429);
+  const source = String(data.source ?? "") === "cli" ? "cli" : String(data.source ?? "") === "mcp" ? "mcp" : "web";
+  if (price) count(env, "poll", ["price", price, source]);
+  if (next) count(env, "poll", ["next", next, source]);
   return done(true);
 }
 
@@ -97,9 +93,10 @@ export default {
       if (request.method !== "GET") return json({ error: "Use GET." }, 405);
       return check(request, env, ctx);
     }
-    if (pathname === "/api/waitlist") {
+    if (pathname === "/api/poll") {
+      if (request.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } });
       if (request.method !== "POST") return json({ error: "Use POST." }, 405);
-      return waitlist(request, env);
+      return poll(request, env);
     }
     if (pathname.startsWith("/api/")) return json({ error: "Not found." }, 404);
     return env.ASSETS.fetch(request);

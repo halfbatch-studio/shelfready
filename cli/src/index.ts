@@ -11,3 +11,4 @@ export * from "./core/checklist.js";
 export * from "./core/knowledge.js";
 export * from "./core/agents.js";
 export * from "./core/listing.js";
+export * from "./core/feedback.js";

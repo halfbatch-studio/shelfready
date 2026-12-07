@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (2026-12-07)
+
+- `shelf feedback` and the MCP tool `feedback`: answer two anonymous questions (what hosted ShelfReady would be worth per app per month, which store next) or get prefilled GitHub links for an idea, a missing SDK or a wrong result. Nothing is sent unless you answer, and only the chosen options go out. The skill tells agents to offer it only when something is missing or wrong.
+- shelfready.dev: the same poll on the home page (no email), links to GitHub Discussions and new issue templates from check results and SDK pages, and anonymous counts of which listing checks pass and fail.
+
 ## 0.3.0 (2026-11-21)
 
 - `shelf listing <App Store link>` and the MCP tool `listing`: check a live app without its repo. Reads the listing (privacy label, links, EU trader details), then checks that the privacy policy and support page load, the policy names a contact and a date, trader details are complete, German and Austrian traders link an Impressum, and the label covers the SDKs the policy names (from the knowledge base). It also warns when an app charges money but isn't declared as a trader.

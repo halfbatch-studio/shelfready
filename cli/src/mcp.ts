@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import {
-  addAgentsNote, type AgentsNoteResult, appPrivacy, check, checkListing, checklist, checklistSummary, checkOnline, CURRENT_VERSION, factsToYAML, initFacts, knowledgeBase, legalView,
+  addAgentsNote, type AgentsNoteResult, appPrivacy, check, checkListing, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, checklist, checklistSummary, checkOnline, CURRENT_VERSION, factsToYAML, initFacts, knowledgeBase, legalView,
   lookup, migrateFile, pageFiles, readFacts, scan, sdkCollects, sdkTracks, setTicks, type Finding,
 } from "./index.js";
 
@@ -295,6 +295,46 @@ export const TOOLS: Tool[] = [
       const mark = { ok: "✓", warn: "!", error: "✗", info: "i" } as const;
       const lines = report.findings.map((f) => `${mark[f.level]} ${f.title}${f.detail ? ` (${f.detail})` : ""}${f.level !== "ok" && f.fix ? `\n    ${f.fix}` : ""}`);
       return { text: `${report.app.title} by ${report.app.seller}\n${lines.join("\n")}\n\n${report.passed} of ${report.total} checks pass.`, data: report as unknown as Json };
+    },
+  },
+  {
+    name: "feedback",
+    title: "Send feedback to ShelfReady",
+    description: "Only when the developer asks to give feedback or says something is missing. Sends their anonymous answers to two questions (price: what hosted ShelfReady would be worth per app per month; next: which store to support next), and/or returns prefilled GitHub links for an idea, a missing SDK or a wrong result that the developer opens and posts themselves. Never answer the questions on the developer's behalf. Only the chosen options are sent.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        price: { type: "string", enum: Object.keys(POLL_OPTIONS.price), description: Object.entries(POLL_OPTIONS.price).map(([k, v]) => `${k}: ${v}`).join("; ") },
+        next: { type: "string", enum: Object.keys(POLL_OPTIONS.next), description: Object.entries(POLL_OPTIONS.next).map(([k, v]) => `${k}: ${v}`).join("; ") },
+        idea: str("An idea in the developer's words; returns a prefilled link to post it on GitHub Discussions."),
+        sdk: str("An SDK the knowledge base doesn't know; returns a prefilled link to request it."),
+        wrong: str("What ShelfReady got wrong; returns a prefilled link to report it."),
+      },
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    run: async (a) => {
+      const lines: string[] = [];
+      const data: Json = {};
+      const price = typeof a.price === "string" ? a.price : undefined;
+      const next = typeof a.next === "string" ? a.next : undefined;
+      if (price || next) {
+        try {
+          await sendPoll({ ...(price ? { price } : {}), ...(next ? { next } : {}) }, { fetch, source: "mcp" });
+        } catch (e) {
+          throw new ToolError(e instanceof Error ? e.message : String(e));
+        }
+        lines.push("Counted. Only the chosen answers were sent: no email, nothing about the developer or the app.");
+        data.sent = { ...(price ? { price } : {}), ...(next ? { next } : {}) };
+      }
+      if (typeof a.idea === "string" && a.idea) lines.push(`Idea, for the developer to open and post: ${(data.ideaURL = feedbackLinks.idea(a.idea))}`);
+      if (typeof a.sdk === "string" && a.sdk) lines.push(`SDK request, for the developer to open and post: ${(data.sdkURL = feedbackLinks.sdk(a.sdk))}`);
+      if (typeof a.wrong === "string" && a.wrong) lines.push(`Wrong-result report, for the developer to open and post: ${(data.wrongURL = feedbackLinks.wrongResult(a.wrong))}`);
+      if (!lines.length) {
+        lines.push(`Ask the developer, if they want to answer: ${POLL_QUESTIONS.price} (${Object.values(POLL_OPTIONS.price).join(", ")}) and ${POLL_QUESTIONS.next} (${Object.values(POLL_OPTIONS.next).join(", ")}). Ideas and votes: ${feedbackLinks.ideas}`);
+        data.questions = POLL_QUESTIONS;
+        data.options = POLL_OPTIONS as unknown as Json;
+      }
+      return { text: lines.join("\n"), data };
     },
   },
   {

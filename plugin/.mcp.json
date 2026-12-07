@@ -2,7 +2,7 @@
   "mcpServers": {
     "shelfready": {
       "command": "npx",
-      "args": ["-y", "shelfready@0.3.0", "mcp"]
+      "args": ["-y", "shelfready@0.4.0", "mcp"]
     }
   }
 }

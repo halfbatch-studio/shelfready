@@ -24,6 +24,7 @@ Without them, use the CLI, which does the same: `npx -y shelfready <command>` (o
 | An SDK | `sdk_info` | — |
 | Old schema | `migrate` | `shelf migrate` |
 | A live listing, no repo | `listing` | `shelf listing <App Store link>` |
+| Feedback, when asked | `feedback` | `shelf feedback` |
 
 ## Workflow
 
@@ -61,6 +62,10 @@ Without them, use the CLI, which does the same: `npx -y shelfready <command>` (o
 | `impressum.legalView`, `impressum.inApp` | DE/AT: the Impressum must be reachable inside the app. Generate `LegalView.swift` and link it from Settings. |
 | `config.outdated`, `config.unknownKey` | Run `migrate`; fix typos in key names. |
 | `online.*`, `pages.baseURL` | Set `pages.baseURL`, publish the pages, check again. |
+
+## Feedback
+
+When the developer runs into something ShelfReady can't do (an unknown SDK, another store, a check it should make) or says it got something wrong, offer once to pass it on with `feedback`: it returns a prefilled GitHub link they open and post themselves. If they want to answer the two anonymous questions (what hosted ShelfReady would be worth, which store next), send their answers, never your guesses. Don't bring feedback up otherwise.
 
 ## Boundaries
 

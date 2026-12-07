@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { createRequire } from "node:module";
 import { Command, Option } from "commander";
-import { addAgentsNote, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, readFacts, scan } from "./index.js";
+import { addAgentsNote, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, readFacts, scan } from "./index.js";
 
 const program = new Command()
   .name("shelf")
@@ -110,6 +110,38 @@ program
     }
     console.log(`\n${report.passed} of ${report.total} checks pass. This only sees the public listing; \`shelf check\` in the app's repo goes further.`);
     if (report.findings.some((f) => f.level === "error")) process.exitCode = 1;
+  });
+
+program
+  .command("feedback")
+  .description("Tell us what's missing: answer two anonymous questions (--price, --next) or get a prefilled link for an idea, a wrong result or an SDK. Nothing is sent unless you pass an answer.")
+  .option("--price <answer>", `what hosted ShelfReady would be worth to you: ${Object.keys(POLL_OPTIONS.price).join(", ")}`)
+  .option("--next <answer>", `which store next: ${Object.keys(POLL_OPTIONS.next).join(", ")}`)
+  .option("--idea <text>", "print a link to post an idea on GitHub, prefilled with this text")
+  .option("--sdk <name>", "print a link to ask for an SDK the knowledge base doesn't know")
+  .option("--wrong <what>", "print a link to report a wrong result")
+  .action(async (o: { price?: string; next?: string; idea?: string; sdk?: string; wrong?: string }) => {
+    if (o.price || o.next) {
+      try {
+        await sendPoll({ ...(o.price ? { price: o.price } : {}), ...(o.next ? { next: o.next } : {}) }, { fetch, source: "cli" });
+      } catch (e) {
+        console.error(e instanceof Error ? e.message : String(e));
+        process.exit(1);
+      }
+      const sent = [o.price && `price: ${POLL_OPTIONS.price[o.price as keyof typeof POLL_OPTIONS.price]}`, o.next && `next: ${POLL_OPTIONS.next[o.next as keyof typeof POLL_OPTIONS.next]}`].filter(Boolean).join(", ");
+      console.log(`Thanks, counted (${sent}). Only these answers were sent: no email, nothing about you or your app.`);
+    }
+    if (o.idea) console.log(`Post your idea (opens GitHub, prefilled):\n  ${feedbackLinks.idea(o.idea)}`);
+    if (o.sdk) console.log(`Ask for the SDK (opens GitHub, prefilled):\n  ${feedbackLinks.sdk(o.sdk)}`);
+    if (o.wrong) console.log(`Report the wrong result (opens GitHub, prefilled):\n  ${feedbackLinks.wrongResult(o.wrong)}`);
+    if (!o.price && !o.next && !o.idea && !o.sdk && !o.wrong) {
+      console.log(`Two anonymous questions, sent only if you answer:\n`);
+      for (const key of ["price", "next"] as const) {
+        console.log(`  ${POLL_QUESTIONS[key]}`);
+        console.log(`    shelf feedback --${key} <${Object.entries(POLL_OPTIONS[key]).map(([k, v]) => `${k} (${v})`).join(" | ")}>\n`);
+      }
+      console.log(`Ideas and votes: ${feedbackLinks.ideas}\nWrong result:    shelf feedback --wrong "what was wrong"\nMissing SDK:     shelf feedback --sdk "name"\nNew releases:    watch ${feedbackLinks.releases}`);
+    }
   });
 
 program

@@ -1,0 +1,24 @@
+name: Wrong result
+description: A check, page or App Privacy answer is wrong
+title: "Wrong result: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [shelfready.dev/check (listing check), shelf check, shelf pages, shelf store (App Privacy answers), shelf checklist, MCP server, GitHub Action, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it said, and what's right
+      description: Paste the line from the report. For the listing check, include the App Store link.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`shelf --version`, or leave empty for the website"

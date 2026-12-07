@@ -23,3 +23,12 @@ Settings › Builds:
 The Worker's name in the dashboard must match `"name"` in `wrangler.jsonc` (`shelfready`). Every push to `main` redeploys, so the checklist on the site always matches the CLI.
 
 Check locally without deploying: `npx wrangler deploy --dry-run`.
+
+## What people do on the site
+
+- **Listing checks:** every fresh check adds anonymous counts to Analytics Engine (dataset `shelfready_stats`): the worst result, trader status, and which rules passed or failed. Never the app ID, never the visitor.
+- **Hosted waitlist:** `/api/waitlist` stores email, price answer and optional note in the KV namespace bound as `WAITLIST` (created by Wrangler on first deploy), only with the consent box ticked. It also counts the price answer anonymously.
+- **Read both:** `CLOUDFLARE_ACCOUNT_ID=… CLOUDFLARE_API_TOKEN=… ./scripts/stats.sh 30` (token with "Account Analytics: Read"; the waitlist part uses `wrangler login`). The KV entries are also browsable in the dashboard under Storage & Databases › KV.
+- **Feedback:** the check page and SDK pages link to GitHub Discussions (Ideas) and the issue templates in `.github/ISSUE_TEMPLATE`.
+
+When the hosted version launches (or is dropped), email the waitlist once, then delete the namespace's keys: that's what people consented to.

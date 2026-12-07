@@ -88,6 +88,7 @@ ${header}
     <h2>Check your app</h2>
     <p class="intro">ShelfReady finds ${esc(e.name)} in Package.resolved, Podfile.lock or Cartfile.resolved, adds what it collects to your privacy policy and App Privacy answers, and fails CI when you add an SDK your policy doesn't cover.</p>
     <p class="get"><code>npx -y shelfready check</code> in your app's repo, or ask your coding agent to "get this app ready for the App Store". <a href="/#agents">Set up your agent</a>.</p>
+    <p class="get">Something wrong or out of date here? <a href="https://github.com/halfbatch-studio/shelfready/issues/new?template=wrong-result.yml">Tell us</a>.</p>
   </section>
 </main>
 ${footer}
@@ -124,7 +125,7 @@ ${header}
   <h1 class="sdk-title">What iOS SDKs collect</h1>
   <p class="lede">Each page shows what an SDK declares in its own privacy manifest, and what that means for your App Privacy answers in App Store Connect.</p>
   <ul class="sdk-list">${list}</ul>
-  <p class="get">Missing one? Add it to <a href="https://github.com/halfbatch-studio/shelfready/blob/main/cli/knowledge/sources.yaml">sources.yaml</a> and open a pull request.</p>
+  <p class="get">Missing one? <a href="https://github.com/halfbatch-studio/shelfready/issues/new?template=sdk-request.yml">Ask for it</a>, or add it to <a href="https://github.com/halfbatch-studio/shelfready/blob/main/cli/knowledge/sources.yaml">sources.yaml</a> and open a pull request.</p>
 </main>
 ${footer}
 </div>

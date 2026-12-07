@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Idea or request (another store, a new check, hosted pages)
+    url: https://github.com/halfbatch-studio/shelfready/discussions/categories/ideas
+    about: Post it in Ideas, or upvote one that's there. We build what gets the most votes.
+  - name: Question
+    url: https://github.com/halfbatch-studio/shelfready/discussions/categories/q-a
+    about: How to use ShelfReady, or what Apple and the EU require

@@ -63,7 +63,13 @@ const SCRIPT = `
     slip.append(head, list);
     const after = el("p", "report-after");
     after.append("This sees only the public listing. In your app's repo, ", el("code", null, "npx -y shelfready check"), " also compares your privacy manifests, permission texts and SDKs with your pages, and writes the fixes.");
-    out.append(slip, after);
+    const ideas = el("p", "report-after");
+    const a1 = el("a", null, "Tell us what it should check next");
+    a1.href = "https://github.com/halfbatch-studio/shelfready/discussions/categories/ideas";
+    const a2 = el("a", null, "report a wrong result");
+    a2.href = "https://github.com/halfbatch-studio/shelfready/issues/new?template=wrong-result.yml";
+    ideas.append(a1, ", or ", a2, ".");
+    out.append(slip, after, ideas);
   }
 
   async function run(value) {
@@ -129,7 +135,7 @@ ${header}
     <input id="app" name="app" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://apps.apple.com/…/id123456789" required>
     <button type="submit">Check listing</button>
   </form>
-  <p class="check-note">Reads the German App Store, which shows the EU trader details. Nothing is stored; results are cached for an hour.</p>
+  <p class="check-note">Reads the German App Store, which shows the EU trader details. Nothing about the app or you is stored: we only count which checks pass and fail. Results are cached for an hour.</p>
   <p id="check-status" class="check-status" role="status" aria-live="polite"></p>
   <div id="report"></div>
 </main>

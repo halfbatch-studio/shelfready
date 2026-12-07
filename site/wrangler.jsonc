@@ -16,6 +16,7 @@
   },
   // Fresh listing checks per visitor IP per minute (cached results are free); see worker.mjs.
   // Hosted-version waitlist (email, price answer, note). Created on first deploy by Wrangler's automatic provisioning.
+  // Previews don't inherit bindings: there the form answers "isn't set up yet", and checks aren't counted or rate-limited.
   "kv_namespaces": [{ "binding": "WAITLIST" }],
   // Anonymous counts: which listing checks pass and fail, waitlist price answers. Never app IDs or visitors. Dataset is created on first write.
   "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "shelfready_stats" }],

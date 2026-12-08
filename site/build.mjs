@@ -7,6 +7,7 @@ import { ITEMS, knowledgeBase } from "../cli/dist/index.js";
 import { writeSdkPages } from "./sdk-pages.mjs";
 import { CHECK_CSS, HERO_FORM, writeCheckPage } from "./check-page.mjs";
 import { HOSTED_CSS, HOSTED_SCRIPT, HOSTED_SECTION } from "./hosted.mjs";
+import { GUIDES, GUIDES_CSS, writeGuides } from "./guides.mjs";
 
 const SITE = "https://shelfready.dev";
 
@@ -160,6 +161,7 @@ h2 { font: 800 clamp(1.8rem, 3.6vw, 2.5rem)/1.08 var(--sans); font-stretch: 118%
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 ${CHECK_CSS}
 ${HOSTED_CSS}
+${GUIDES_CSS}
 .get { margin: 32px 0 0; font: 500 0.95rem/1.5 var(--sans); color: var(--muted); }
 .get code { font-size: 0.95em; color: var(--ink); }
 
@@ -211,7 +213,7 @@ footer a { color: var(--ink); }
 <div class="wrap">
   <header class="top">
     <a class="mark" href="/" aria-label="ShelfReady home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="2" fill="#C8A574"/><path d="M9 16l5 5 9-10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ShelfReady</a>
-    <nav><a href="/#checklist">Checklist</a><a href="/#cli">The CLI</a><a href="/#agents">Agents</a><a href="/sdks/">SDKs</a><a href="/check/">Check a listing</a><a href="/#hosted">Hosted</a></nav>
+    <nav><a href="/#checklist">Checklist</a><a href="/#cli">The CLI</a><a href="/#agents">Agents</a><a href="/sdks/">SDKs</a><a href="/guides/">Guides</a><a href="/check/">Check a listing</a><a href="/#hosted">Hosted</a></nav>
   </header>
 
   <main>
@@ -341,6 +343,7 @@ ${llmsChecklist}
 
 - [README and docs](https://github.com/halfbatch-studio/shelfready)
 - [Skill for agents](https://github.com/halfbatch-studio/shelfready/blob/main/plugin/skills/shelfready/SKILL.md)
+${GUIDES.map((g) => `- [${g.h1}](${SITE}/guides/${g.slug}/): ${g.description}`).join("\n")}
 - [What iOS SDKs collect](${SITE}/sdks/): ${kb.map((e) => `[${e.name}](${SITE}/sdks/${e.identity}/)`).join(", ")}
 
 Generated pages are drafts, not legal advice.
@@ -358,6 +361,7 @@ const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const header = html.match(/<header class="top">[\s\S]*?<\/header>/)[0];
 const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
 const sdkPaths = writeSdkPages({ dist, kb, css, esc, header, footer, siteURL: SITE });
+const guidePaths = writeGuides({ dist, css, esc, header, footer, siteURL: SITE });
 const checkPath = writeCheckPage({ dist, css, header, footer, siteURL: SITE });
 // The listing check in worker.mjs imports the knowledge base from here (the Worker can't read files at runtime).
 writeFileSync(join(dist, "kb.json"), JSON.stringify(kb));
@@ -367,7 +371,7 @@ writeFileSync(
 );
 writeFileSync(
   join(dist, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", checkPath, "/sdks/", ...sdkPaths].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", checkPath, "/guides/", ...guidePaths.slice(1), "/sdks/", ...sdkPaths].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
 writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Wrote ${sdkPaths.length} SDK pages, sitemap.xml, robots.txt`);

@@ -2,6 +2,7 @@
 // Each answers the question first, then says what ShelfReady checks. Facts are sourced at the bottom of each page.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DECODER_CSS, DECODER_SCRIPT, DECODER_SECTION, decoderData } from "./itms-decoder.mjs";
 
 const UPDATED = "8 December 2026";
 const REPO = "https://github.com/halfbatch-studio/shelfready";
@@ -14,7 +15,7 @@ export const GUIDES = [
     h1: "ITMS-91053: Missing API declaration",
     description:
       "What Apple's ITMS-91053 email means, which file it's about, the five required reason API categories and their common reason codes, and how to fix it in your privacy manifest.",
-    lede: "You uploaded a build and got an email saying your code “references one or more APIs that require reasons”. Your app, or an SDK inside it, uses an API Apple wants a reason for, and the privacy manifest doesn't give one.",
+    lede: "You uploaded a build and got an email saying your code “references one or more APIs that require reasons”. Your app, or an SDK inside it, uses an API Apple wants a reason for, and the privacy manifest doesn't give one. Paste the email below to see exactly what to fix.",
     body: `
 <section class="block">
   <h2>What the email means</h2>
@@ -25,7 +26,7 @@ API categories: NSPrivacyAccessedAPICategoryUserDefaults.</code></pre>
   <p>Apple calls these <em>required reason APIs</em>: ordinary APIs that could also be used to fingerprint a device. Since 1 May 2024, App Store Connect doesn't accept apps that use them without a reason in their privacy manifest (<code>PrivacyInfo.xcprivacy</code>).</p>
   <p>Look at the file name in quotes. If it's your app's name, the fix goes in your app's manifest. If it's a framework (<code>FirebaseCore</code>, <code>Alamofire</code> and so on), the SDK's own manifest is missing or incomplete: update the SDK first. Apple's rule is that each SDK reports its own use, and your app's manifest can't cover for it.</p>
 </section>
-
+<!--decoder-->
 <section class="block">
   <h2>The five categories</h2>
   <table class="kb plain">
@@ -217,7 +218,7 @@ ${NOT_ADVICE}`,
   },
 ];
 
-export const GUIDES_CSS = `
+export const GUIDES_CSS = DECODER_CSS + `
 .guide { max-width: 46em; }
 .guide .block h2 { margin-top: 0; }
 .guide pre { background: color-mix(in srgb, var(--kraft) 14%, transparent); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 0.86rem; line-height: 1.55; }
@@ -234,7 +235,7 @@ export const GUIDES_CSS = `
 .guide-list p { margin: 6px 0 0; color: var(--muted); }
 `;
 
-export function writeGuides({ dist, css, esc, header, footer, siteURL }) {
+export function writeGuides({ dist, kb, css, esc, header, footer, siteURL }) {
   const page = ({ title, description, canonical, main, jsonld }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -268,16 +269,19 @@ ${footer}
   <h1 class="sdk-title">${esc(g.h1)}</h1>
   <p class="lede">${esc(g.lede)}</p>
   <p class="basis">Updated ${UPDATED}.</p>
-${g.body}
+${g.body.replace("<!--decoder-->", g.slug.startsWith("itms-") ? DECODER_SECTION : "")}
   <section class="block guide-sources">
     <h2>Sources</h2>
     <ul>${g.sources.map(([t, u]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("")}</ul>
     <p>Something wrong or out of date? <a href="${REPO}/issues/new?template=wrong-result.yml&amp;title=${encodeURIComponent(`Guide: ${g.h1}`)}">Tell us</a>.</p>
   </section>
 </main>`;
+    const script = g.slug.startsWith("itms-")
+      ? `<script type="application/json" id="itms-data">${JSON.stringify(decoderData(kb)).replace(/</g, "\\u003c")}</script>\n<script>${DECODER_SCRIPT}</script>`
+      : "";
     const jsonld = { "@context": "https://schema.org", "@type": "TechArticle", headline: g.title, description: g.description, dateModified: "2026-12-08", author: { "@type": "Organization", name: "ShelfReady", url: siteURL }, mainEntityOfPage: `${siteURL}${path}` };
     mkdirSync(join(dist, "guides", g.slug), { recursive: true });
-    writeFileSync(join(dist, "guides", g.slug, "index.html"), page({ title: g.title, description: g.description, canonical: path, main, jsonld }));
+    writeFileSync(join(dist, "guides", g.slug, "index.html"), page({ title: g.title, description: g.description, canonical: path, main: main + script, jsonld }));
     paths.push(path);
   }
   const list = GUIDES.map((g) => `<li><a href="/guides/${g.slug}/">${esc(g.h1)}</a><p>${esc(g.description)}</p></li>`).join("\n");

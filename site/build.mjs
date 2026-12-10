@@ -11,6 +11,10 @@ import { GUIDES, GUIDES_CSS, writeGuides } from "./guides.mjs";
 import { finalizeMeta } from "./meta.mjs";
 
 const SITE = "https://shelfready.dev";
+// One-click MCP install links (Cursor: base64 JSON config; VS Code: URL-encoded JSON with a name).
+const MCP_CONFIG = { command: "npx", args: ["-y", "shelfready", "mcp"] };
+const CURSOR_INSTALL = `cursor://anysphere.cursor-deeplink/mcp/install?name=shelfready&config=${Buffer.from(JSON.stringify(MCP_CONFIG)).toString("base64")}`;
+const VSCODE_INSTALL = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "shelfready", ...MCP_CONFIG }))}`;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -99,12 +103,16 @@ a:hover { text-decoration-thickness: 2px; }
 code { font: 500 0.88em/1 ui-monospace, "SF Mono", Menlo, monospace; background: color-mix(in srgb, var(--kraft) 18%, transparent); padding: 0.12em 0.35em; border-radius: 4px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
-header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 22px 0; font: 600 0.95rem var(--sans); }
+header.top { view-transition-name: site-header; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 22px 0; font: 600 0.95rem var(--sans); }
 .mark { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-stretch: 112%; letter-spacing: 0.01em; }
 .mark svg { width: 26px; height: 26px; }
 nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin: -12px 0; }
 nav a { text-decoration: none; color: var(--muted); white-space: nowrap; padding: 12px 0; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--ink); }
+.one-click { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.one-click a { font: 650 0.92rem var(--sans); text-decoration: none; padding: 10px 16px; border-radius: 9px; background: var(--ink); color: var(--paper); }
+.one-click a:hover { opacity: 0.88; }
+.fine { font: 500 0.85rem var(--sans); color: var(--muted); margin: 4px 0 8px; }
 nav a[aria-current] { color: var(--ink); border-bottom-color: var(--kraft-deep); }
 @media (max-width: 520px) { header.top { gap: 4px 24px; } nav { width: 100%; justify-content: space-between; gap: 0 8px; } header.top { padding-bottom: 10px; } }
 
@@ -207,6 +215,8 @@ ${GUIDES_CSS}
 footer { padding: 40px 0 56px; border-top: 1px solid var(--rule); font: 500 0.92rem/1.6 var(--sans); color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 28px; justify-content: space-between; }
 footer a { color: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
   .slip { animation: settle 700ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes settle { from { transform: translateY(14px) rotate(1.2deg); opacity: 0; } to { transform: none; opacity: 1; } }
 }
@@ -283,7 +293,7 @@ claude plugin install shelfready@shelfready</code><p>Adds the skill and the serv
             <dt>Codex CLI</dt>
             <dd><code>codex mcp add shelfready -- npx -y shelfready mcp</code></dd>
             <dt>Cursor and other MCP clients</dt>
-            <dd><code>{ "mcpServers": { "shelfready": { "command": "npx", "args": ["-y", "shelfready", "mcp"] } } }</code><p>For Cursor, in <code>.cursor/mcp.json</code>. Listed in the MCP Registry as <code>io.github.halfbatch-studio/shelfready</code>.</p></dd>
+            <dd><p class="one-click"><a href="${CURSOR_INSTALL}">Add to Cursor</a><a href="${VSCODE_INSTALL}">Add to VS Code</a></p><p class="fine">Opens the editor, which asks you to confirm. Or add it by hand:</p><code>{ "mcpServers": { "shelfready": { "command": "npx", "args": ["-y", "shelfready", "mcp"] } } }</code><p>For Cursor, in <code>.cursor/mcp.json</code>. Listed in the MCP Registry as <code>io.github.halfbatch-studio/shelfready</code>.</p></dd>
           </dl>
         </div>
       </div>
@@ -364,7 +374,7 @@ const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const header = html.match(/<header class="top">[\s\S]*?<\/header>/)[0];
 const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
 const sdkPaths = writeSdkPages({ dist, kb, css, esc, header, footer, siteURL: SITE });
-const guidePaths = writeGuides({ dist, css, esc, header, footer, siteURL: SITE });
+const guidePaths = writeGuides({ dist, kb, css, esc, header, footer, siteURL: SITE });
 const checkPath = writeCheckPage({ dist, css, header, footer, siteURL: SITE });
 // The listing check in worker.mjs imports the knowledge base from here (the Worker can't read files at runtime).
 writeFileSync(join(dist, "kb.json"), JSON.stringify(kb));

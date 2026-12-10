@@ -8,6 +8,7 @@ import { writeSdkPages } from "./sdk-pages.mjs";
 import { CHECK_CSS, HERO_FORM, writeCheckPage } from "./check-page.mjs";
 import { HOSTED_CSS, HOSTED_SCRIPT, HOSTED_SECTION } from "./hosted.mjs";
 import { GUIDES, GUIDES_CSS, writeGuides } from "./guides.mjs";
+import { finalizeMeta } from "./meta.mjs";
 
 const SITE = "https://shelfready.dev";
 
@@ -101,9 +102,11 @@ code { font: 500 0.88em/1 ui-monospace, "SF Mono", Menlo, monospace; background:
 header.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; padding: 22px 0; font: 600 0.95rem var(--sans); }
 .mark { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; font-stretch: 112%; letter-spacing: 0.01em; }
 .mark svg { width: 26px; height: 26px; }
-nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
-nav a { text-decoration: none; color: var(--muted); white-space: nowrap; }
+nav { display: flex; flex-wrap: wrap; gap: 0 22px; margin: -12px 0; }
+nav a { text-decoration: none; color: var(--muted); white-space: nowrap; padding: 12px 0; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); border-bottom-color: var(--kraft-deep); }
+@media (max-width: 520px) { header.top { gap: 4px 24px; } nav { width: 100%; justify-content: space-between; gap: 0 8px; } header.top { padding-bottom: 10px; } }
 
 .hero { display: grid; grid-template-columns: 1fr; gap: 40px; padding: 40px 0 64px; align-items: start; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr 1fr; gap: 64px; padding-top: 64px; } }
@@ -213,7 +216,7 @@ footer a { color: var(--ink); }
 <div class="wrap">
   <header class="top">
     <a class="mark" href="/" aria-label="ShelfReady home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="2" fill="#C8A574"/><path d="M9 16l5 5 9-10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ShelfReady</a>
-    <nav><a href="/#checklist">Checklist</a><a href="/#cli">The CLI</a><a href="/#agents">Agents</a><a href="/sdks/">SDKs</a><a href="/guides/">Guides</a><a href="/check/">Check a listing</a><a href="/#hosted">Hosted</a></nav>
+    <nav aria-label="Main"><a href="/#checklist">Checklist</a><a href="/guides/">Guides</a><a href="/sdks/">SDKs</a><a href="/check/">Check listing</a><a href="https://github.com/halfbatch-studio/shelfready">GitHub</a></nav>
   </header>
 
   <main>
@@ -373,6 +376,23 @@ writeFileSync(
   join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", checkPath, "/guides/", ...guidePaths.slice(1), "/sdks/", ...sdkPaths].map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join("\n")}\n</urlset>\n`,
 );
+// Share image and touch icon: drawn by scripts/og.mjs and committed, since the build has no browser.
+for (const f of ["og.png", "apple-touch-icon.png"]) copyFileSync(join(here, "assets", f), join(dist, f));
+finalizeMeta(dist, SITE, {
+  homeJsonLd: {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "ShelfReady",
+    description: "Open-source CLI and MCP server that gets iOS apps ready for the App Store: privacy manifests, App Privacy answers, privacy policy, support page, Impressum and EU trader requirements.",
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "macOS, Linux, Windows",
+    url: SITE,
+    downloadUrl: "https://www.npmjs.com/package/shelfready",
+    codeRepository: "https://github.com/halfbatch-studio/shelfready",
+    license: "https://opensource.org/licenses/MIT",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  },
+});
 writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Wrote ${sdkPaths.length} SDK pages, sitemap.xml, robots.txt`);
 console.log(`Wrote dist/index.html and llms.txt (${ITEMS.length} checklist items, ${sdkNames.length} SDKs)`);

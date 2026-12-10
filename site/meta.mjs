@@ -49,6 +49,9 @@ export function finalizeMeta(dist, site, { homeJsonLd } = {}) {
       `<meta property="og:image:alt" content="ShelfReady: is your app shelf-ready? The App Store go-live checklist for indie iOS apps.">`,
       `<meta name="twitter:card" content="summary_large_image">`,
     ];
+    // Speculation rules: browsers that support them load a page in the background when you hover or
+    // press its link, so it opens instantly. Never the API or check results (those would run a check).
+    tags.push(`<script type="speculationrules">${JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/api/*" } }, { not: { href_matches: "/check/*" } }] }, eagerness: "moderate" }] })}</script>`);
     if (path === "/" && homeJsonLd) tags.push(`<script type="application/ld+json">${JSON.stringify(homeJsonLd)}</script>`);
     html = html.replace(/(<meta name="viewport"[^>]*>)/, `$1\n${tags.join("\n")}`);
 

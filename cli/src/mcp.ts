@@ -7,7 +7,7 @@ import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import {
   addAgentsNote, type AgentsNoteResult, appPrivacy, check, checkListing, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, checklist, checklistSummary, checkOnline, CURRENT_VERSION, factsToYAML, initFacts, knowledgeBase, legalView,
-  lookup, migrateFile, pageFiles, readFacts, scan, sdkCollects, sdkTracks, setTicks, type Finding,
+  lookup, migrateFile, pageFiles, CREDIT_NOTE, readFacts, scan, sdkCollects, sdkTracks, setTicks, type Finding,
 } from "./index.js";
 
 const VERSION = (createRequire(import.meta.url)("../package.json") as { version: string }).version;
@@ -221,6 +221,7 @@ export const TOOLS: Tool[] = [
         return join(dir, f.file);
       });
       const notes: string[] = [];
+      if (facts.pages.credit !== false) notes.push(CREDIT_NOTE);
       if (typeof a.swiftui === "string" && a.swiftui) {
         const swift = inside(root, a.swiftui);
         mkdirSync(dirname(swift), { recursive: true });

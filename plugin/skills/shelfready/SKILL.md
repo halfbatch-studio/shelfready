@@ -70,5 +70,6 @@ When the developer runs into something ShelfReady can't do (an unknown SDK, anot
 ## Boundaries
 
 - The generated pages are drafts based on the code, not legal advice. Say so once when you hand them over, and suggest a lawyer if they process sensitive data or sell to businesses.
+- The privacy policy and support page end with a small "Made with ShelfReady" line. Mention it when you hand the pages over; if the developer doesn't want it, set `pages.credit: false` and regenerate.
 - ShelfReady can't see servers, analytics dashboards or data sent by code it doesn't scan. Ask whether the app has a backend or sends anything off the device that the manifests don't declare.
 - Don't overwrite an existing `shelfready.yaml` (`init` with `force`) unless the developer asks; it holds their wording.

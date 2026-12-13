@@ -58,6 +58,13 @@ function contactLine(facts: Facts): string {
   return `${who}, [${p.email}](mailto:${p.email})${impressumLink}`;
 }
 
+/** A one-line credit linking to ShelfReady; off with `pages.credit: false`. Never on the Impressum, which is a legal notice. */
+export const CREDIT = "_Made with [ShelfReady](https://shelfready.dev), the App Store go-live toolkit._";
+export const CREDIT_NOTE = 'The privacy policy and support page end with a small "Made with ShelfReady" line. To leave it out, set pages.credit: false in shelfready.yaml.';
+function credit(facts: Facts): string[] {
+  return facts.pages.credit === false ? [] : ["---", "", CREDIT, ""];
+}
+
 export function privacyPolicy(facts: Facts): Page {
   const { app, data } = facts;
   const w = voice(facts);
@@ -126,6 +133,7 @@ export function privacyPolicy(facts: Facts): Page {
     "",
     contactLine(facts),
     "",
+    ...credit(facts),
   );
   return { file: "privacy.md", title: `${app.name} privacy policy`, path: "privacy/", markdown: lines.join("\n") };
 }
@@ -145,7 +153,7 @@ export function supportPage(facts: Facts): Page {
     lines.push("## Frequently asked questions", "");
     for (const { q, a } of support.faq) lines.push(`**${q}**`, a.trim(), "");
   }
-  lines.push("## Privacy", "", `See the [${app.name} privacy policy](${pageURL(facts, "privacy")}).`, "");
+  lines.push("## Privacy", "", `See the [${app.name} privacy policy](${pageURL(facts, "privacy")}).`, "", ...credit(facts));
   return { file: "support.md", title: `${app.name} support`, path: "support/", markdown: lines.join("\n") };
 }
 

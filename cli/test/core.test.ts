@@ -394,3 +394,15 @@ test("knowledge base: SDK data flows into facts, policy and check", async () => 
     rmSync(root, { recursive: true });
   }
 });
+
+test("pages: Made with ShelfReady credit on policy and support, not Impressum, and opt-out", () => {
+  const facts = factsFromScan({ projects: [], bundleIdentifiers: ["com.example.app"], displayNames: ["Example"], purposeStrings: [], packages: [], privacyManifests: [] } as unknown as Parameters<typeof factsFromScan>[0], { country: "DE", email: "hi@example.com", brand: "Studio", trader: false });
+  const byFile = (f: typeof facts) => Object.fromEntries(renderPages(f).map((p) => [p.file, p.markdown]));
+  const on = byFile(facts);
+  assert.match(on["privacy.md"]!, /Made with \[ShelfReady\]\(https:\/\/shelfready\.dev\)/);
+  assert.match(on["support.md"]!, /Made with \[ShelfReady\]/);
+  assert.doesNotMatch(on["impressum.md"] ?? "", /ShelfReady/);
+  facts.pages.credit = false;
+  const off = byFile(facts);
+  assert.doesNotMatch(off["privacy.md"]! + off["support.md"]!, /Made with/);
+});

@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { createRequire } from "node:module";
 import { Command, Option } from "commander";
-import { addAgentsNote, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, readFacts, scan } from "./index.js";
+import { addAgentsNote, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, CREDIT_NOTE, readFacts, scan } from "./index.js";
 
 const program = new Command()
   .name("shelf")
@@ -194,6 +194,7 @@ program
       writeFileSync(join(dir, page.file), page.content);
       console.log(`Wrote ${join(o.out, page.file)}`);
     }
+    if (facts.pages.credit !== false) console.log(CREDIT_NOTE);
     if (o.swiftui) {
       if (!facts.pages.baseURL) console.warn("pages.baseURL is empty; the LegalView links will be relative and won't open.");
       writeFileSync(resolve(path, o.swiftui), legalView(facts));

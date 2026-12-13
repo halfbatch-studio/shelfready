@@ -2,16 +2,16 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.halfbatch-studio/shelfready",
   "title": "ShelfReady",
-  "description": "Get iOS apps App Store ready: privacy policy, App Privacy answers, Impressum, go-live checklist.",
+  "description": "Get iOS apps ready for the App Store: privacy policy, App Privacy answers, Impressum, checklist.",
   "repository": { "url": "https://github.com/halfbatch-studio/shelfready", "source": "github" },
   "websiteUrl": "https://shelfready.dev",
   "icons": [{ "src": "https://shelfready.dev/apple-touch-icon.png", "mimeType": "image/png", "sizes": ["180x180"] }],
-  "version": "0.5.0",
+  "version": "0.6.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "shelfready",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "mcp" }]
     }

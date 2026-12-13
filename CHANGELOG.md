@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-13)
+
+- The privacy policy and support page end with a small "Made with ShelfReady" line linking to shelfready.dev. Set `pages.credit: false` in shelfready.yaml to leave it out; the Impressum never has it. `shelf pages` and the MCP `pages` tool say so when they write the pages.
+
 ## 0.5.0 (2026-12-13)
 
 - MCP prompts: `ready` (get this app ready for the App Store), `listing` (check a live listing) and `itms` (fix an ITMS-91053/91061 email). Claude Code shows them as `/mcp__shelfready__ready` and so on.

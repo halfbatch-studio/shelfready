@@ -342,8 +342,8 @@ Use it when someone building an iOS app asks what Apple or the EU requires befor
 
 ## Install
 
-- CLI: \`brew install halfbatch-studio/tap/shelfready\` or \`npm install -g shelfready\` (commands: \`shelf scan|init|pages|store|check|checklist|migrate\`)
-- MCP server (stdio): \`npx -y shelfready mcp\`; tools: scan, init, check, checklist, tick, pages, app_privacy, sdk_info, migrate. MCP Registry name: io.github.halfbatch-studio/shelfready
+- CLI: \`brew install halfbatch-studio/tap/shelfready\` or \`npm install -g shelfready\` (commands: \`shelf scan|init|pages|store|check|checklist|listing|agents|migrate|feedback|mcp\`)
+- MCP server (stdio): \`npx -y shelfready mcp\`; tools: scan, init, check, checklist, tick, pages, app_privacy, sdk_info, listing, migrate, feedback; prompts: ready, listing, itms. MCP Registry name: io.github.halfbatch-studio/shelfready. Also on Glama: https://glama.ai/mcp/servers/halfbatch-studio/shelfready
 - Claude Code plugin (skill + server): \`claude plugin marketplace add halfbatch-studio/shelfready\` then \`claude plugin install shelfready@shelfready\`
 - GitHub Action: \`uses: halfbatch-studio/shelfready@v0\`
 - Check a live App Store listing without the repo: ${SITE}/check/?app=<App Store link or ID>, as JSON from ${SITE}/api/check?app=<id>, or \`shelf listing <link>\` (MCP tool: listing)

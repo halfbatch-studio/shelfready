@@ -1,5 +1,9 @@
 # ShelfReady
 
+[![npm](https://img.shields.io/npm/v/shelfready)](https://www.npmjs.com/package/shelfready)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![ShelfReady MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/halfbatch-studio/shelfready/badges/score.svg)](https://glama.ai/mcp/servers/halfbatch-studio/shelfready)
+
 Get an iOS app ready for the App Store shelf. ShelfReady reads your repo and keeps the non-code parts of a release honest: the privacy policy, support page and Impressum, your App Privacy answers, and a go-live checklist. In CI it fails the build when a new SDK or data type isn't covered by your policy.
 
 It does not upload builds or fill in App Store Connect; use [`asc`](https://github.com/rudrankriyam/App-Store-Connect-CLI) or fastlane for that. ShelfReady covers the legal, privacy and web layer around them, with the EU steps most tools skip.
@@ -78,6 +82,10 @@ Tools: `scan`, `init`, `check`, `checklist`, `tick`, `pages`, `app_privacy`, `li
 Prompts, shown as commands in clients that support them (in Claude Code: `/mcp__shelfready__ready`): `ready` walks through the whole go-live, `listing` checks a live App Store link, `itms` fixes an ITMS-91053 or ITMS-91061 email from Apple. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.halfbatch-studio/shelfready`.
 
 The skill, [`plugin/skills/shelfready/SKILL.md`](plugin/skills/shelfready/SKILL.md), follows the open Agent Skills format: copy the folder into any agent that reads skills, or upload it to claude.ai.
+
+### Try it on Glama
+
+ShelfReady is listed on [Glama](https://glama.ai/mcp/servers/halfbatch-studio/shelfready), where you can browse its tools and their quality scores, and try the server online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it. Tools that need a repo can't do much there; `listing` and `sdk_info` work without one.
 
 ## GitHub Action
 

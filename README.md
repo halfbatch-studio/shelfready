@@ -1,5 +1,9 @@
 # ShelfReady
 
+[![npm](https://img.shields.io/npm/v/shelfready)](https://www.npmjs.com/package/shelfready)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![ShelfReady MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/halfbatch-studio/shelfready/badges/score.svg)](https://glama.ai/mcp/servers/halfbatch-studio/shelfready)
+
 Get an iOS app ready for the App Store shelf. ShelfReady reads your repo and keeps the non-code parts of a release honest: the privacy policy, support page and Impressum, your App Privacy answers, and a go-live checklist. In CI it fails the build when a new SDK or data type isn't covered by your policy.
 
 It does not upload builds or fill in App Store Connect; use [`asc`](https://github.com/rudrankriyam/App-Store-Connect-CLI) or fastlane for that. ShelfReady covers the legal, privacy and web layer around them, with the EU steps most tools skip.

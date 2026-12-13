@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-13)
+
+- MCP: clearer tool descriptions. Each now says what it returns, when it fails, and when to use it instead of a related tool (scan vs check, check vs checklist, init vs migrate…), so agents pick the right one. The `path` parameter says it's a local folder, not a URL.
+
 ## 0.4.0 (2026-12-07)
 
 - `shelf feedback` and the MCP tool `feedback`: answer two anonymous questions (what hosted ShelfReady would be worth per app per month, which store next) or get prefilled GitHub links for an idea, a missing SDK or a wrong result. Nothing is sent unless you answer, and only the chosen options go out. The skill tells agents to offer it only when something is missing or wrong.

@@ -30,7 +30,7 @@ interface Tool {
 
 class ToolError extends Error {}
 
-const pathProp = { path: { type: "string", description: "App repository folder. Default: the server's working directory." } };
+const pathProp = { path: { type: "string", description: "Absolute path to the app's repository on this machine (a local folder, not a URL). Default: the server's working directory." } };
 const str = (description: string) => ({ type: "string", description });
 const bool = (description: string) => ({ type: "boolean", description });
 
@@ -83,7 +83,7 @@ export const TOOLS: Tool[] = [
   {
     name: "scan",
     title: "Scan an iOS repo",
-    description: "Read the app repository without changing it: Xcode projects, bundle IDs, display names, permission texts (NS…UsageDescription), privacy manifests (PrivacyInfo.xcprivacy) and third-party packages (SwiftPM, CocoaPods, Carthage).",
+    description: "Inventory a local iOS repository without changing anything: Xcode projects, bundle IDs, display names, permission texts (NS…UsageDescription), privacy manifests (PrivacyInfo.xcprivacy) and third-party packages (SwiftPM, CocoaPods, Carthage). Use it first, to see what an app contains; it needs no shelfready.yaml. Returns a short summary plus the full inventory as data (projects, bundleIdentifiers, displayNames, purposeStrings, packages, privacyManifests). An empty list means nothing of that kind was found; it fails only if path isn't a folder. To compare the repo with shelfready.yaml use check; for App Store Connect answers use app_privacy.",
     inputSchema: { type: "object", properties: { ...pathProp } },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (a) => {
@@ -101,7 +101,7 @@ export const TOOLS: Tool[] = [
   {
     name: "init",
     title: "Create shelfready.yaml",
-    description: "Scan the repo and write shelfready.yaml, the single source of truth for the pages. Ask the developer for country, email, brand, legal name and trader status first; don't guess them. Refuses to overwrite an existing file unless force is true.",
+    description: "Create shelfready.yaml, the single source of truth for the pages, from a scan of the repo plus the publisher facts you pass. Use it once per app, when there's no shelfready.yaml yet (after scan). Ask the developer for country, email, brand, legal name and trader status first; never guess them. Returns the YAML written and notes on what the developer still needs to fill in (privacy notes, FAQ). Fails if shelfready.yaml already exists unless force is true, which overwrites the developer's edits. To update an existing file's schema use migrate; to record progress use tick.",
     inputSchema: {
       type: "object",
       properties: {
@@ -144,7 +144,7 @@ export const TOOLS: Tool[] = [
   {
     name: "check",
     title: "Preflight check",
-    description: "Compare shelfready.yaml with the repo: new SDKs or data types the pages don't mention, missing privacy manifests, placeholder permission texts, missing trader or Impressum details, outdated schema. online: true also fetches the live pages and checks they show the YAML's date, email and FAQ.",
+    description: "Find what's wrong before a release: compares shelfready.yaml with the repo and reports new SDKs or data types the pages don't mention, missing privacy manifests or reasons, placeholder permission texts, missing trader or Impressum details, and an outdated schema. online: true also fetches the live pages and checks they show the YAML's date, email and FAQ. Returns each finding as error, warning or ok with a message, plus counts. Read-only; fails if there's no shelfready.yaml (run init). Use it after code changes and before pages; for the whole release to-do list, including manual steps, use checklist.",
     inputSchema: { type: "object", properties: { ...pathProp, online: bool("Also check the live pages over the network.") } },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async (a) => {
@@ -156,7 +156,7 @@ export const TOOLS: Tool[] = [
   {
     name: "checklist",
     title: "Go-live checklist",
-    description: "The go-live checklist: automatic items computed from check, and manual items (trademark search, App Store Connect steps…) the developer ticks with the tick tool. Each open item says how to do it.",
+    description: "The full go-live to-do list: automatic items computed from the same rules as check, plus manual items (trademark search, App Store Connect forms, TestFlight…) that the developer ticks with tick. Returns every item with its status (done, todo, fail, or unchecked when it needs online: true), the ID of manual items, and how to do each open one. Read-only; fails if there's no shelfready.yaml. Use it to show the developer what's left; for just the problems in the repo use check.",
     inputSchema: { type: "object", properties: { ...pathProp, online: bool("Also verify the live pages over the network.") } },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async (a) => {
@@ -172,7 +172,7 @@ export const TOOLS: Tool[] = [
   {
     name: "tick",
     title: "Tick checklist items",
-    description: "Mark manual checklist items as done (or undo them) in shelfready.yaml, keeping its comments. Only tick an item when the developer says they did it. Automatic items can't be ticked; fix the repo instead.",
+    description: "Record that the developer finished manual checklist items (or undo it with done: false), in shelfready.yaml, keeping its comments. Take item IDs from checklist. Only tick an item when the developer says they did it; never on your own judgement. Returns the file and IDs changed. Fails on unknown IDs or automatic items, which can't be ticked: fix what check reports instead. Safe to repeat.",
     inputSchema: {
       type: "object",
       properties: { ...pathProp, ids: { type: "array", items: { type: "string" }, description: "Manual item IDs, e.g. [\"trademark\", \"testflight\"]." }, done: bool("false to untick. Default true.") },
@@ -195,7 +195,7 @@ export const TOOLS: Tool[] = [
   {
     name: "pages",
     title: "Generate legal pages",
-    description: "Generate the privacy policy, support page and (for DE/AT) Impressum as Markdown from shelfready.yaml. write: false returns the pages without writing files. swiftui writes a SwiftUI LegalView with the Impressum for the in-app requirement. The pages are drafts, not legal advice.",
+    description: "Generate the privacy policy, support page and (for DE/AT) Impressum as Markdown from shelfready.yaml, into out (default shelfready/pages), overwriting earlier versions. swiftui also writes a SwiftUI LegalView with the Impressum for the in-app requirement. write: false returns the pages without writing anything, for review. Returns the files written and notes, such as a missing pages.baseURL. Fails if there's no shelfready.yaml or a path is outside the repo. Run check first so the pages don't miss an SDK. The pages are drafts, not legal advice.",
     inputSchema: {
       type: "object",
       properties: {
@@ -234,7 +234,7 @@ export const TOOLS: Tool[] = [
   {
     name: "app_privacy",
     title: "App Privacy answers",
-    description: "Derive the App Store Connect App Privacy answers from shelfready.yaml, in fastlane's app_privacy_details.json format. Lists data types that can't be mapped automatically; those must be answered by hand, never guessed. Pass write to save the JSON.",
+    description: "Derive the App Store Connect App Privacy answers (the privacy label) from shelfready.yaml, in fastlane's app_privacy_details.json format. Returns the JSON, whether the answer is simply \"Data Not Collected\", and the data types that couldn't be mapped: those must be answered by hand in App Store Connect, never guessed. Writes nothing unless write gives a path inside the repo, which it overwrites. Fails if there's no shelfready.yaml. Use it after check passes; for what a single SDK collects use sdk_info.",
     inputSchema: { type: "object", properties: { ...pathProp, write: str("Save the JSON to this path inside the repo, e.g. fastlane/app_privacy_details.json.") } },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     run: (a) => {
@@ -258,7 +258,7 @@ export const TOOLS: Tool[] = [
   {
     name: "sdk_info",
     title: "What an SDK collects",
-    description: "Look up a third-party iOS SDK in ShelfReady's knowledge base, built from each SDK's own privacy manifest: what it collects, whether it tracks, and where that's declared. Without name, lists the SDKs covered.",
+    description: "Look up what a third-party iOS SDK collects, from ShelfReady's knowledge base built from each SDK's own privacy manifest: data types, whether they're linked to the user or used for tracking, purposes, and the repository and commit it was read from. Without name, lists the SDKs covered. An unknown SDK returns found: false with what to do instead, not an error. Needs no repo or network. Use it to answer questions about one SDK; to check a whole app use check.",
     inputSchema: { type: "object", properties: { name: str("Swift package identity, CocoaPods or Carthage name, e.g. sentry-cocoa, firebase-ios-sdk, Alamofire.") } },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (a) => {
@@ -282,7 +282,7 @@ export const TOOLS: Tool[] = [
   {
     name: "listing",
     title: "Check a live App Store listing",
-    description: "Check an app that is already on the App Store, without its repo: privacy policy and support page load, the policy has a contact and a date, EU trader details are complete, German/Austrian traders link an Impressum, and the App Privacy label covers the SDKs the policy names. Takes an App Store link or numeric ID. Read-only; fetches public pages.",
+    description: "Check an app that is already live on the App Store, without its repo: the privacy policy and support page load, the policy has a contact and a date, EU trader details are complete, German and Austrian traders link an Impressum, and the App Privacy label covers the SDKs the policy names. Takes an App Store link or numeric app ID. Returns the app's title and seller, each finding (ok, info, warning or error) with how to fix it, and how many checks pass. Read-only; fetches public pages. Fails if the app isn't found or the App Store can't be reached. Use it for published apps, or apps whose code you don't have; for a repo use check.",
     inputSchema: { type: "object", properties: { app: str("App Store link (apps.apple.com/…/id123456789) or numeric app ID.") }, required: ["app"] },
     annotations: { readOnlyHint: true, openWorldHint: true },
     run: async (a) => {
@@ -340,7 +340,7 @@ export const TOOLS: Tool[] = [
   {
     name: "migrate",
     title: "Migrate shelfready.yaml",
-    description: `Update shelfready.yaml to the current schema (v${CURRENT_VERSION}), keeping comments and wording. dryRun: true shows the changes without writing.`,
+    description: `Upgrade an older shelfready.yaml to the current schema (v${CURRENT_VERSION}), keeping the developer's comments and wording. Use it when check reports an outdated schema, or after updating ShelfReady; to create a file use init. Returns the versions before and after and a note per change; dryRun: true shows them without writing. Already current: says so and changes nothing. Fails if there's no shelfready.yaml or it can't be parsed. Safe to repeat.`,
     inputSchema: { type: "object", properties: { ...pathProp, dryRun: bool("Show what would change without writing.") } },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (a) => {

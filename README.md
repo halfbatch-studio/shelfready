@@ -83,6 +83,10 @@ Prompts, shown as commands in clients that support them (in Claude Code: `/mcp__
 
 The skill, [`plugin/skills/shelfready/SKILL.md`](plugin/skills/shelfready/SKILL.md), follows the open Agent Skills format: copy the folder into any agent that reads skills, or upload it to claude.ai.
 
+### Try it on Glama
+
+ShelfReady is listed on [Glama](https://glama.ai/mcp/servers/halfbatch-studio/shelfready), where you can browse its tools and their quality scores, and try the server online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it. Tools that need a repo can't do much there; `listing` and `sdk_info` work without one.
+
 ## GitHub Action
 
 ```yaml

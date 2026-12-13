@@ -399,7 +399,7 @@ finalizeMeta(dist, SITE, {
     url: SITE,
     downloadUrl: "https://www.npmjs.com/package/shelfready",
     codeRepository: "https://github.com/halfbatch-studio/shelfready",
-    license: "https://opensource.org/licenses/MIT",
+    license: "https://www.apache.org/licenses/LICENSE-2.0",
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
   },
 });

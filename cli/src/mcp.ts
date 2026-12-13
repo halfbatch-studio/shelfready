@@ -300,7 +300,7 @@ export const TOOLS: Tool[] = [
   {
     name: "feedback",
     title: "Send feedback to ShelfReady",
-    description: "Only when the developer asks to give feedback or says something is missing. Sends their anonymous answers to two questions (price: what hosted ShelfReady would be worth per app per month; next: which store to support next), and/or returns prefilled GitHub links for an idea, a missing SDK or a wrong result that the developer opens and posts themselves. Never answer the questions on the developer's behalf. Only the chosen options are sent.",
+    description: "Only when the developer asks to give feedback or says something is missing. Sends their anonymous answers to two questions (price: what hosted ShelfReady would be worth per app per month; next: which store to support next), and/or returns prefilled GitHub links for an idea, a missing SDK or a wrong result that the developer opens and posts themselves. Never answer the questions on the developer's behalf. Only the chosen options are sent. Answers and links can be combined in one call: the result confirms what was counted and lists each link for the developer to open; nothing is posted for them. With no arguments, returns the two questions and their options to ask the developer. Fails only if shelfready.dev can't be reached when sending answers.",
     inputSchema: {
       type: "object",
       properties: {

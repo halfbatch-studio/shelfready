@@ -73,7 +73,9 @@ codex mcp add shelfready -- npx -y shelfready mcp
 }
 ```
 
-Tools: `scan`, `init`, `check`, `checklist`, `tick`, `pages`, `app_privacy`, `listing`, `sdk_info`, `migrate`, `feedback`. Each takes `path`, the app repo, and only ever writes inside it. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.halfbatch-studio/shelfready`.
+Tools: `scan`, `init`, `check`, `checklist`, `tick`, `pages`, `app_privacy`, `listing`, `sdk_info`, `migrate`, `feedback`. The repo tools take `path`, a local folder, and only ever write inside it; `listing` and `sdk_info` need no repo.
+
+Prompts, shown as commands in clients that support them (in Claude Code: `/mcp__shelfready__ready`): `ready` walks through the whole go-live, `listing` checks a live App Store link, `itms` fixes an ITMS-91053 or ITMS-91061 email from Apple. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.halfbatch-studio/shelfready`.
 
 The skill, [`plugin/skills/shelfready/SKILL.md`](plugin/skills/shelfready/SKILL.md), follows the open Agent Skills format: copy the folder into any agent that reads skills, or upload it to claude.ai.
 

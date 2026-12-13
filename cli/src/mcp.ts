@@ -360,6 +360,44 @@ export const TOOLS: Tool[] = [
   },
 ];
 
+const ICONS = [
+  { src: "https://shelfready.dev/apple-touch-icon.png", mimeType: "image/png", sizes: ["180x180"] },
+  { src: "https://shelfready.dev/favicon.svg", mimeType: "image/svg+xml", sizes: ["any"] },
+];
+
+// Prompts: ready-made requests that clients show as commands (in Claude Code: /mcp__shelfready__ready).
+interface Prompt {
+  name: string;
+  title: string;
+  description: string;
+  arguments: { name: string; description: string; required: boolean }[];
+  text: (args: Record<string, string>) => string;
+}
+
+export const PROMPTS: Prompt[] = [
+  {
+    name: "ready",
+    title: "Get this app ready for the App Store",
+    description: "Walk through everything between code done and live on the App Store for the app in this repo: scan, shelfready.yaml, pages, App Privacy answers and the go-live checklist.",
+    arguments: [{ name: "path", description: "App repository folder, if not the current one.", required: false }],
+    text: (a) => `Get the iOS app${a.path ? ` in ${a.path}` : " in this repo"} ready for the App Store with the ShelfReady tools. Start with scan and tell me what you found. If there's no shelfready.yaml, ask me for the details only I know (country, public email, brand, legal name, trader status) before running init; never guess them. Then run check and fix what it finds with me, generate the pages and the App Privacy answers, and finish with the checklist. Only tick manual items I confirm I've done.`,
+  },
+  {
+    name: "listing",
+    title: "Check a live App Store listing",
+    description: "Check an app that's already on the App Store: privacy and support links, EU trader details, Impressum and the privacy label.",
+    arguments: [{ name: "app", description: "App Store link or numeric app ID.", required: true }],
+    text: (a) => `Check this App Store listing with the ShelfReady listing tool: ${a.app}. Summarise what passes, then explain each problem and how to fix it, most important first.`,
+  },
+  {
+    name: "itms",
+    title: "Fix an ITMS email from Apple",
+    description: "Explain an ITMS-91053 (missing API declaration) or ITMS-91061 (missing SDK privacy manifest) email and fix it in this repo.",
+    arguments: [{ name: "email", description: "The email text from App Store Connect.", required: true }],
+    text: (a) => `Apple sent this after my last upload:\n\n${a.email}\n\nFor each file it names, work out whether it's my app or an SDK (use scan to see my packages). For my app, add the missing NSPrivacyAccessedAPITypes entries to the right PrivacyInfo.xcprivacy with the reason that matches what my code does, and ask me when it's unclear. For an SDK, tell me which version to update to; don't paper over it in my app's manifest. Then run check.`,
+  },
+];
+
 interface Request {
   jsonrpc: "2.0";
   id?: string | number | null;
@@ -380,8 +418,8 @@ export async function handle(msg: Request): Promise<Json | undefined> {
       const asked = String(msg.params?.protocolVersion ?? "");
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-        capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "shelfready", title: "ShelfReady", version: VERSION },
+        capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } },
+        serverInfo: { name: "shelfready", title: "ShelfReady", version: VERSION, websiteUrl: "https://shelfready.dev", icons: ICONS },
         instructions: INSTRUCTIONS,
       });
     }
@@ -400,6 +438,16 @@ export async function handle(msg: Request): Promise<Json | undefined> {
         const message = e instanceof ToolError || e instanceof Error ? e.message : String(e);
         return reply({ content: [{ type: "text", text: message }], isError: true });
       }
+    }
+    case "prompts/list":
+      return reply({ prompts: PROMPTS.map(({ text: _text, ...p }) => p) });
+    case "prompts/get": {
+      const prompt = PROMPTS.find((p) => p.name === msg.params?.name);
+      if (!prompt) return fail(-32602, `Unknown prompt: ${String(msg.params?.name)}`);
+      const args = (msg.params?.arguments ?? {}) as Record<string, string>;
+      const missing = prompt.arguments.filter((a) => a.required && !args[a.name]).map((a) => a.name);
+      if (missing.length) return fail(-32602, `Missing argument: ${missing.join(", ")}`);
+      return reply({ description: prompt.description, messages: [{ role: "user", content: { type: "text", text: prompt.text(args) } }] });
     }
     default:
       return fail(-32601, `Method not found: ${msg.method}`);

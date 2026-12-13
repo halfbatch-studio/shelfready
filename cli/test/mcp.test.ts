@@ -49,6 +49,20 @@ test("mcp: handshake, server info and instructions", () => {
   assert.ok(client.getServerCapabilities()?.tools);
 });
 
+test("mcp: server icons, website and prompts", async () => {
+  const info = client.getServerVersion() as { websiteUrl?: string; icons?: { src: string }[] } | undefined;
+  assert.equal(info?.websiteUrl, "https://shelfready.dev");
+  assert.ok(info?.icons?.every((i) => i.src.startsWith("https://")));
+  assert.ok(client.getServerCapabilities()?.prompts);
+  const { prompts } = await client.listPrompts();
+  assert.deepEqual(prompts.map((p) => p.name).sort(), ["itms", "listing", "ready"]);
+  const ready = await client.getPrompt({ name: "ready", arguments: {} });
+  assert.match((ready.messages[0]!.content as { text: string }).text, /never guess/);
+  const listing = await client.getPrompt({ name: "listing", arguments: { app: "id6824314482" } });
+  assert.match((listing.messages[0]!.content as { text: string }).text, /id6824314482/);
+  await assert.rejects(client.getPrompt({ name: "listing", arguments: {} }), /Missing argument: app/);
+});
+
 test("mcp: lists every tool with a schema and annotations", async () => {
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name).sort(), ["app_privacy", "check", "checklist", "feedback", "init", "listing", "migrate", "pages", "scan", "sdk_info", "tick"]);

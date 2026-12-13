@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-13)
+
+- MCP prompts: `ready` (get this app ready for the App Store), `listing` (check a live listing) and `itms` (fix an ITMS-91053/91061 email). Claude Code shows them as `/mcp__shelfready__ready` and so on.
+- MCP server info and the registry entry now include the ShelfReady icon and website, for clients and directories that show them.
+- Tested on Node 20, 22 and 24; releases build on Node 24.
+
 ## 0.4.1 (2026-12-13)
 
 - MCP: clearer tool descriptions. Each now says what it returns, when it fails, and when to use it instead of a related tool (scan vs check, check vs checklist, init vs migrate…), so agents pick the right one. The `path` parameter says it's a local folder, not a URL.

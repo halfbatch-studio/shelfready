@@ -111,11 +111,11 @@ Inputs: `path` (folder with `shelfready.yaml`, default `.`), `online` (default `
 
 ## Config: `shelfready.yaml`
 
-One file in your app repo holds the facts behind your pages: app, publisher (`voice: I` or `we`, trader status, Impressum details), collected data, privacy notes, FAQ, page URLs and checklist ticks. It's versioned: when ShelfReady changes the format, `shelf migrate` updates the file and lists what to review. See [`examples/kipple`](examples/kipple) for a real one and its generated output.
+One file in your app repo holds the facts behind your pages: app, publisher (`voice: I` or `we`, trader status, Impressum details), collected data, privacy notes, FAQ, page URLs and checklist ticks. It's versioned: when ShelfReady changes the format, `shelf migrate` updates the file and lists what to review. The privacy policy and support page end with a small "Made with ShelfReady" line; set `pages.credit: false` to leave it out. The Impressum never has it. See [`examples/kipple`](examples/kipple) for a real one and its generated output.
 
 ## Status and limits
 
-- Version 0.2. Used to ship [kipple](https://halfbatch.studio/kipple/); expect rough edges.
+- Version 0.6. Used to ship [kipple](https://halfbatch.studio/kipple/); expect rough edges.
 - **Not legal advice.** Page templates are drafts based on § 5 DDG, the GDPR and Apple's rules, not yet reviewed by a lawyer. You're responsible for what your pages say.
 - iOS only for now.
 

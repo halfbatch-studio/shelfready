@@ -38,3 +38,7 @@ Not yet. kipple 1.0 is for iPhone.
 ## Privacy
 
 See the [kipple privacy policy](https://halfbatch.studio/kipple/privacy/).
+
+---
+
+_Made with [ShelfReady](https://shelfready.dev), the App Store go-live toolkit._

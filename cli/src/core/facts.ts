@@ -64,6 +64,8 @@ export interface Facts {
     impressumURL?: string;
     /** Optional privacy notice for the website itself; adds a "This website" section. */
     sitePrivacyURL?: string;
+    /** Set to false to drop the small "Made with ShelfReady" line at the end of the privacy policy and support page. */
+    credit?: boolean;
     policyUpdated: string;
   };
 }

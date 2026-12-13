@@ -57,3 +57,7 @@ If this policy changes, the new version will be posted at this address, with a n
 ## Contact
 
 Half Batch, [support@halfbatch.studio](mailto:support@halfbatch.studio), see the [Impressum](https://halfbatch.studio/impressum/)
+
+---
+
+_Made with [ShelfReady](https://shelfready.dev), the App Store go-live toolkit._

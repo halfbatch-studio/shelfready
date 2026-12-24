@@ -2,6 +2,8 @@
 identity: googlesignin-ios
 aliases:
   - googlesignin
+  - google_sign_in
+  - google_sign_in_ios
 name: Google Sign-In
 vendor: Google
 repository: https://github.com/google/GoogleSignIn-iOS

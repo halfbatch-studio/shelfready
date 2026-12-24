@@ -3,6 +3,7 @@ identity: swiftsdk
 aliases:
   - telemetrydeck
   - telemetryclient
+  - telemetrydecksdk
 name: TelemetryDeck
 vendor: TelemetryDeck GmbH
 repository: https://github.com/TelemetryDeck/SwiftSDK

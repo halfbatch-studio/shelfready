@@ -46,6 +46,7 @@ program
     console.log(`Bundle IDs:      ${list(r.bundleIdentifiers)}`);
     console.log(`Display names:   ${list(r.displayNames)}`);
     console.log(`Purpose strings: ${list(Object.keys(r.purposeStrings).sort())}`);
+    if (r.flutter) console.log(`Flutter:         ${r.flutter.pubspec}${r.flutter.locked ? "" : " (no pubspec.lock: run `flutter pub get`)"}`);
     console.log(`Packages:        ${list(r.packages.map((p) => `${p.identity} ${p.version ?? ""}`.trim()))}`);
     console.log(`Privacy manifests: ${r.privacyManifests.length}`);
     for (const m of r.privacyManifests) {

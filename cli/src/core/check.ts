@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { appPrivacy } from "./appPrivacy.js";
 import { factsFromScan, isCompany, needsImpressum, pageURL, type Facts } from "./facts.js";
-import type { ScanResult } from "./scan.js";
+import { PUB, type ScanResult } from "./scan.js";
 import { CURRENT_VERSION } from "./migrate.js";
 import { lookup, sdkCollects } from "./knowledge.js";
 
@@ -54,8 +54,15 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
   if (newPackages.length) add("error", "drift.packages", `New packages since the pages were written: ${newPackages.join(", ")}. Check what they collect, then update shelfready.yaml.`);
 
   // Third-party SDKs against the knowledge base
+  const dart = new Set(scan.packages.filter((x) => x.location === PUB).map((x) => x.identity));
+  // Dart packages are mostly helpers, so they share one line, except those whose name says they send data.
+  const SENDS_DATA = /analytics|crash|(^|_)ads?(_|$)|admob|attribution|appsflyer|adjust/;
+  const unknownDart = now.data.packages.filter((x) => dart.has(x) && !lookup(x) && !SENDS_DATA.test(x));
+  if (unknownDart.length) add("warn", "sdk.unknown", `Flutter packages not in ShelfReady's knowledge base: ${unknownDart.join(", ")}. Most Dart packages collect nothing; for those that send data or wrap a native SDK, check the vendor's docs and add what they collect to data.collected.`);
+  if (scan.flutter && !scan.flutter.locked) add("warn", "flutter.lock", `No pubspec.lock for ${scan.flutter.pubspec}, so SDKs that your packages bring in may be missing. Run \`flutter pub get\` and commit pubspec.lock.`);
   for (const pkg of now.data.packages) {
     const entry = lookup(pkg);
+    if (unknownDart.includes(pkg)) continue;
     if (!entry) {
       add("warn", "sdk.unknown", `${pkg}: not in ShelfReady's knowledge base. Check its PrivacyInfo.xcprivacy or the vendor's docs and add what it collects to data.collected.`);
     } else if (sdkCollects(entry).length === 0 && entry.notes) {
@@ -65,7 +72,7 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
   if (key(now.app.bundleIdentifiers) !== key(facts.app.bundleIdentifiers)) add("warn", "drift.bundleIDs", "Bundle identifiers changed since shelfready.yaml was written.");
 
   // Repo hygiene
-  if (scan.privacyManifests.length === 0) add("error", "manifest.missing", "No PrivacyInfo.xcprivacy found. Apple requires a privacy manifest.");
+  if (scan.privacyManifests.length === 0) add("error", "manifest.missing", `No PrivacyInfo.xcprivacy found. Apple requires a privacy manifest.${scan.flutter ? " In a Flutter app, add it to the Runner target in ios/Runner." : ""}`);
   for (const [k, v] of Object.entries(scan.purposeStrings)) {
     if (!v.trim() || /todo|lorem|placeholder/i.test(v)) add("error", "purpose.placeholder", `${k} looks like a placeholder: "${v}"`);
   }
@@ -81,10 +88,13 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
     if (!p.address.street || !p.address.city) add("error", "trader.address", "Traders must give a business address (never a home address).");
   }
   if (needsImpressum(facts)) {
+    const howToShow = scan.flutter
+      ? "add a LegalView widget with the text of the generated Impressum page and open it from your settings screen."
+      : "run `shelf pages --swiftui` and show LegalView from Settings.";
     const inApp = findInAppImpressum(scan.root, pageURL(facts, "impressum"));
     if (p.trader) {
       // Paid apps: the Impressum should work offline, so the text belongs in the app.
-      if (inApp !== "legalView") add("error", "impressum.legalView", "DE/AT traders should show the full Impressum inside the app (it must work offline), not only a link: run `shelf pages --swiftui` and show LegalView from Settings.");
+      if (inApp !== "legalView") add("error", "impressum.legalView", `DE/AT traders should show the full Impressum inside the app (it must work offline), not only a link: ${howToShow}`);
       if (!p.phone?.trim() && !p.contactURL?.trim()) add("error", "trader.contact", "Add a second fast contact channel besides email: publisher.phone or publisher.contactURL.");
       if (!p.vatId?.trim()) add("warn", "trader.vatId", "No publisher.vatId. Add your USt-IdNr. or Wirtschafts-ID if you have one.");
       if (isCompany(facts)) {
@@ -92,7 +102,7 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
         if (!p.register?.court?.trim() || !p.register?.number?.trim()) add("error", "trader.register", `${p.legalForm}: add publisher.register.court and publisher.register.number.`);
       }
     } else if (!inApp) {
-      add("warn", "impressum.inApp", "The app neither shows a LegalView nor links to the Impressum: add a link, or run `shelf pages --swiftui`.");
+      add("warn", "impressum.inApp", `The app neither shows a LegalView nor links to the Impressum: add a link, or ${howToShow}`);
     }
   }
   const privacy = appPrivacy(facts);
@@ -102,7 +112,7 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
   return findings;
 }
 
-/** Whether a Swift file defines LegalView (full text) or only links to the Impressum URL. */
+/** Whether a Swift or Dart file defines LegalView (full text) or only links to the Impressum URL. */
 function findInAppImpressum(root: string, impressumURL: string): "legalView" | "link" | undefined {
   let link = false;
   const stack = [root];
@@ -124,9 +134,9 @@ function findInAppImpressum(root: string, impressumURL: string): "legalView" | "
         continue;
       }
       if (isDir) stack.push(path);
-      else if (name.endsWith(".swift")) {
+      else if (name.endsWith(".swift") || name.endsWith(".dart")) {
         const source = readFileSync(path, "utf8");
-        if (source.includes("struct LegalView")) return "legalView";
+        if (source.includes("struct LegalView") || source.includes("class LegalView")) return "legalView";
         if (impressumURL.startsWith("http") && source.includes(impressumURL)) link = true;
       }
     }

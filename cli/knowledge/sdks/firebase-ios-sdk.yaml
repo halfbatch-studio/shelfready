@@ -9,6 +9,12 @@ aliases:
   - firebaseremoteconfig
   - firebasefirestore
   - firebaseinstallations
+  - firebase_core
+  - firebase_auth
+  - firebase_crashlytics
+  - firebase_messaging
+  - firebase_remote_config
+  - cloud_firestore
 name: Firebase
 vendor: Google
 repository: https://github.com/firebase/firebase-ios-sdk

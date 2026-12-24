@@ -4,6 +4,7 @@ aliases:
   - onesignal-xcframework-spm
   - onesignalxcframework
   - onesignal
+  - onesignal_flutter
 name: OneSignal
 vendor: OneSignal, Inc.
 repository: https://github.com/OneSignal/OneSignal-iOS-SDK

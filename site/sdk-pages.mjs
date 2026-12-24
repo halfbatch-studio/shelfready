@@ -86,7 +86,7 @@ ${header}
 
   <section class="block">
     <h2>Check your app</h2>
-    <p class="intro">ShelfReady finds ${esc(e.name)} in Package.resolved, Podfile.lock or Cartfile.resolved, adds what it collects to your privacy policy and App Privacy answers, and fails CI when you add an SDK your policy doesn't cover.</p>
+    <p class="intro">ShelfReady finds ${esc(e.name)} in Package.resolved, Podfile.lock, Cartfile.resolved or a Flutter app's pubspec.lock, adds what it collects to your privacy policy and App Privacy answers, and fails CI when you add an SDK your policy doesn't cover.</p>
     <p class="get"><code>npx -y shelfready check</code> in your app's repo, or ask your coding agent to "get this app ready for the App Store". <a href="/#agents">Set up your agent</a>.</p>
     <p class="get">Something wrong or out of date here? <a href="https://github.com/halfbatch-studio/shelfready/issues/new?template=wrong-result.yml">Tell us</a>.</p>
   </section>

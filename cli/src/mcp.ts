@@ -83,7 +83,7 @@ export const TOOLS: Tool[] = [
   {
     name: "scan",
     title: "Scan an iOS repo",
-    description: "Inventory a local iOS repository without changing anything: Xcode projects, bundle IDs, display names, permission texts (NS…UsageDescription), privacy manifests (PrivacyInfo.xcprivacy) and third-party packages (SwiftPM, CocoaPods, Carthage). Use it first, to see what an app contains; it needs no shelfready.yaml. Returns a short summary plus the full inventory as data (projects, bundleIdentifiers, displayNames, purposeStrings, packages, privacyManifests). An empty list means nothing of that kind was found; it fails only if path isn't a folder. To compare the repo with shelfready.yaml use check; for App Store Connect answers use app_privacy.",
+    description: "Inventory a local iOS repository without changing anything: Xcode projects, bundle IDs, display names, permission texts (NS…UsageDescription), privacy manifests (PrivacyInfo.xcprivacy) and third-party packages (SwiftPM, CocoaPods, Carthage, and pub packages in Flutter apps). Use it first, to see what an app contains; it needs no shelfready.yaml. Returns a short summary plus the full inventory as data (projects, bundleIdentifiers, displayNames, purposeStrings, packages, privacyManifests). An empty list means nothing of that kind was found; it fails only if path isn't a folder. To compare the repo with shelfready.yaml use check; for App Store Connect answers use app_privacy.",
     inputSchema: { type: "object", properties: { ...pathProp } },
     annotations: { readOnlyHint: true, openWorldHint: false },
     run: (a) => {
@@ -92,6 +92,7 @@ export const TOOLS: Tool[] = [
         `Bundle IDs: ${r.bundleIdentifiers.join(", ") || "none"}`,
         `Display names: ${r.displayNames.join(", ") || "none"}`,
         `Permission texts: ${Object.keys(r.purposeStrings).sort().join(", ") || "none"}`,
+        ...(r.flutter ? [`Flutter app: ${r.flutter.pubspec}${r.flutter.locked ? "" : " (no pubspec.lock, so indirect SDKs may be missing: run flutter pub get)"}`] : []),
         `Packages: ${r.packages.map((p) => p.identity).join(", ") || "none"}`,
         `Privacy manifests: ${r.privacyManifests.length}`,
       ].join("\n");

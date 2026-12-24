@@ -6,6 +6,8 @@
 - The npm package now includes the agent skill, so `npx skills sync` can link it from `node_modules`.
 - Gemini CLI extension and Antigravity plugin: the same skill and MCP server, installed from the repo URL.
 - `shelf agents` and `shelf init` add their note to `GEMINI.md` when that's the only agent file in the repo.
+- Flutter: `scan`, `init` and `check` read `pubspec.lock` (or `pubspec.yaml` without one, with a warning), so Firebase, Sentry, RevenueCat and other known SDKs are found even when `ios/Podfile.lock` isn't in the repo. A Dart `LegalView` widget or a link to the Impressum counts as the in-app Impressum.
+- Fixed: the privacy policy listed a service several times when it came from several packages, such as Firebase's pods.
 
 ## 0.6.0 (2026-12-13)
 

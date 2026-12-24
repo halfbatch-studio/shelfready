@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { parse as parsePlist, parseBinary } from "plist";
+import { parse as parseYAML } from "yaml";
+import { lookup } from "./knowledge.js";
 
 /** What `shelf scan` finds in an app repository. Everything comes from files on disk. */
 export interface ScanResult {
@@ -14,6 +16,8 @@ export interface ScanResult {
   packages: ResolvedPackage[];
   /** ITSAppUsesNonExemptEncryption from Info.plist or build settings; undefined if not declared. */
   usesNonExemptEncryption?: boolean;
+  /** Set for Flutter apps. `locked` is false when there's no pubspec.lock, so only direct dependencies are known. */
+  flutter?: { pubspec: string; locked: boolean };
 }
 
 export interface PrivacyManifest {
@@ -62,7 +66,9 @@ export function scan(rootPath: string): ScanResult {
   };
   const bundleIDs = new Set<string>();
   const names = new Set<string>();
-  const seenPackages = new Set<string>();
+  const packages = new Map<string, ResolvedPackage>();
+  const pubspecs: string[] = [];
+  const locks = new Set<string>();
 
   for (const file of walk(root)) {
     const name = file.split("/").pop() ?? "";
@@ -92,16 +98,32 @@ export function scan(rootPath: string): ScanResult {
     } else if (name === "PrivacyInfo.xcprivacy") {
       const dict = readPlist(file);
       if (dict) result.privacyManifests.push(privacyManifest(dict, rel));
-    } else if (name === "Package.resolved" || name === "Podfile.lock" || name === "Cartfile.resolved") {
-      const found = name === "Package.resolved" ? readResolvedPackages(file) : name === "Podfile.lock" ? readPodfileLock(file) : readCartfileResolved(file);
-      for (const pkg of found) {
-        if (!seenPackages.has(pkg.identity)) {
-          seenPackages.add(pkg.identity);
-          result.packages.push(pkg);
-        }
-      }
+    } else if (name === "Package.resolved" || name === "Podfile.lock" || name === "Cartfile.resolved" || name === "pubspec.lock") {
+      const found = name === "Package.resolved" ? readResolvedPackages(file) : name === "Podfile.lock" ? readPodfileLock(file) : name === "Cartfile.resolved" ? readCartfileResolved(file) : readPubspecLock(file);
+      if (name === "pubspec.lock") locks.add(dirname(file));
+      addPackages(packages, found);
+    } else if (name === "pubspec.yaml") {
+      pubspecs.push(file);
     }
   }
+
+  for (const file of pubspecs) {
+    const deps = readPubspec(file);
+    if (!deps) continue;
+    // In a pub workspace the lock file is in a parent folder.
+    let locked = false;
+    for (let dir = dirname(file); !locked && dir.startsWith(root); dir = dirname(dir)) {
+      locked = locks.has(dir);
+      if (dir === root) break;
+    }
+    if (!locked) addPackages(packages, deps.packages);
+    if (deps.flutter) {
+      result.flutter ??= { pubspec: relative(root, file), locked };
+      if (!locked && result.flutter.locked) result.flutter = { pubspec: relative(root, file), locked };
+    }
+  }
+
+  result.packages = [...packages.values()];
 
   result.xcodeProjects.sort();
   result.bundleIdentifiers = [...bundleIDs].sort();
@@ -109,6 +131,11 @@ export function scan(rootPath: string): ScanResult {
   result.privacyManifests.sort((a, b) => a.path.localeCompare(b.path));
   result.packages.sort((a, b) => a.identity.localeCompare(b.identity));
   return result;
+}
+
+/** First one wins, except that a Flutter plugin is listed as the pub.dev package rather than the pod it installs. */
+function addPackages(into: Map<string, ResolvedPackage>, found: ResolvedPackage[]) {
+  for (const pkg of found) if (!into.has(pkg.identity) || pkg.location === PUB) into.set(pkg.identity, pkg);
 }
 
 /** Yields files and `.xcodeproj` bundles; doesn't descend into skipped folders or bundles. */
@@ -197,11 +224,51 @@ export function readPodfileLock(file: string): ResolvedPackage[] {
       const m = /^  - "?([^\s"(]+)"?(?: \(([^)]+)\))?/.exec(line);
       if (m) {
         const identity = m[1]!.split("/")[0]!.toLowerCase();
+        if (identity === "flutter" || identity === "fluttermacos") continue; // the engine, not an SDK
         if (!pods.some((p) => p.identity === identity)) pods.push({ identity, location: "cocoapods", ...(m[2] ? { version: m[2] } : {}) });
       }
     }
   }
   return pods;
+}
+
+/** `location` of packages from pub.dev and other Dart sources. */
+export const PUB = "pub";
+
+/**
+ * Flutter: pubspec.lock. Direct dependencies, plus indirect ones that ShelfReady knows (e.g. google_sign_in_ios).
+ * Most indirect Dart packages are pure Dart helpers, and dev dependencies don't ship, so both are left out.
+ */
+export function readPubspecLock(file: string): ResolvedPackage[] {
+  const packages = yamlDict(readYAML(file)?.packages);
+  return Object.entries(packages).flatMap(([name, value]) => {
+    const { dependency, source, version } = yamlDict(value);
+    const identity = name.toLowerCase();
+    if (source === "sdk" || dependency === "direct dev") return [];
+    if (dependency === "transitive" && !lookup(identity)) return [];
+    return [{ identity, location: PUB, ...(typeof version === "string" ? { version } : {}) }];
+  });
+}
+
+/** Flutter: pubspec.yaml, for repos without a pubspec.lock. */
+function readPubspec(file: string): { flutter: boolean; packages: ResolvedPackage[] } | undefined {
+  const doc = readYAML(file);
+  if (!doc) return undefined;
+  const deps = Object.entries(yamlDict(doc.dependencies));
+  return {
+    flutter: deps.some(([name]) => name === "flutter"),
+    packages: deps.filter(([, v]) => !("sdk" in yamlDict(v))).map(([name]) => ({ identity: name.toLowerCase(), location: PUB })),
+  };
+}
+
+const yamlDict = (v: unknown): Dict => (v && typeof v === "object" && !Array.isArray(v) ? (v as Dict) : {});
+
+function readYAML(file: string): Dict | undefined {
+  try {
+    return yamlDict(parseYAML(readFileSync(file, "utf8")));
+  } catch {
+    return undefined; // malformed YAML
+  }
 }
 
 /** Carthage: lines like `github "Alamofire/Alamofire" "5.8.0"`. */

@@ -32,11 +32,15 @@ shelf check --ci                              # fails on drift
 shelf checklist --online                      # what's left before you submit
 ```
 
+## Flutter apps
+
+Run it from the Flutter project's root. ShelfReady reads `ios/` and `pubspec.lock`, and knows the Flutter packages of the SDKs it covers, such as `firebase_auth`, `sentry_flutter` and `purchases_flutter`. Other packages are listed for you to check. It covers the App Store only, not Google Play. `--swiftui` doesn't fit a Flutter app: show the Impressum in a widget called `LegalView`, or link to the page, and `shelf check` finds it.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `shelf scan` | Reads bundle IDs, display names, permission texts (Info.plist and `INFOPLIST_KEY_*`), privacy manifests (XML or binary), export compliance, and packages from Package.resolved, Podfile.lock and Cartfile.resolved |
+| `shelf scan` | Reads bundle IDs, display names, permission texts (Info.plist and `INFOPLIST_KEY_*`), privacy manifests (XML or binary), export compliance, and packages from Package.resolved, Podfile.lock, Cartfile.resolved and, for Flutter apps, pubspec.lock |
 | `shelf init` | Writes `shelfready.yaml` from the scan plus your publisher details; known SDKs add what they collect |
 | `shelf pages` | Privacy policy, support page and Impressum (Germany and Austria) as Markdown with Jekyll front matter; `--swiftui` writes a `LegalView` for the in-app Impressum |
 | `shelf store` | App Privacy answers in fastlane's `app_privacy_details.json` format; data types without an App Store Connect category are reported, never guessed |

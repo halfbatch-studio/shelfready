@@ -6,6 +6,8 @@ aliases:
   - datadogcrashreporting
   - datadoglogs
   - datadogtrace
+  - datadog_flutter_plugin
+  - datadog_flutter_plugin_ios
 name: Datadog
 vendor: Datadog, Inc.
 repository: https://github.com/DataDog/dd-sdk-ios

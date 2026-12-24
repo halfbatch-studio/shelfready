@@ -2,6 +2,7 @@
 identity: superwall-ios
 aliases:
   - superwallkit
+  - superwallkit_flutter
 name: Superwall
 vendor: Superwall, Inc.
 repository: https://github.com/superwall/Superwall-iOS

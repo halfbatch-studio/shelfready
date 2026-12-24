@@ -1,11 +1,11 @@
 ---
 name: shelfready
-description: Get an iOS app ready for App Store submission with ShelfReady — privacy policy, support page, Impressum (DE/AT), App Privacy answers, privacy manifests and a go-live checklist, generated from the app's own code. Use when someone is shipping or updating an iOS app, asks what Apple or the EU requires before release, needs a privacy policy or App Privacy ("nutrition label") answers, adds an SDK, or mentions shelfready.yaml.
+description: Get an iOS app ready for App Store submission with ShelfReady — privacy policy, support page, Impressum (DE/AT), App Privacy answers, privacy manifests and a go-live checklist, generated from the app's own code. Works for Swift and Flutter apps. Use when someone is shipping or updating an iOS app, asks what Apple or the EU requires before release, needs a privacy policy or App Privacy ("nutrition label") answers, adds an SDK, or mentions shelfready.yaml.
 ---
 
 # ShelfReady: get an iOS app on the shelf
 
-ShelfReady reads an iOS repo (bundle IDs, permission texts, `PrivacyInfo.xcprivacy`, SwiftPM/CocoaPods/Carthage packages) and keeps one file, `shelfready.yaml`, at the repo root as the source of truth. Pages, App Privacy answers and the checklist are all generated from it, and `check` fails when the code drifts away from it.
+ShelfReady reads an iOS repo (bundle IDs, permission texts, `PrivacyInfo.xcprivacy`, SwiftPM/CocoaPods/Carthage packages, `pubspec.lock` in Flutter apps) and keeps one file, `shelfready.yaml`, at the repo root as the source of truth. Pages, App Privacy answers and the checklist are all generated from it, and `check` fails when the code drifts away from it.
 
 ## Tools
 
@@ -49,12 +49,20 @@ Without them, use the CLI, which does the same: `npx -y shelfready <command>` (o
        online: "true"
    ```
 
+## Flutter apps
+
+- Use the Flutter project's root as `path`, not `ios/`: the packages are in `pubspec.lock`. If it's missing, run `flutter pub get` first, or SDKs may be left out of the privacy policy.
+- The app's own `PrivacyInfo.xcprivacy` goes in `ios/Runner/` and must be added to the Runner target in Xcode.
+- Don't generate `LegalView.swift`. For DE/AT, write a Dart widget named `LegalView` with the text of the generated Impressum page and open it from the settings screen.
+- Google Play isn't covered. If they ship there too, say so: the Data safety form needs its own answers.
+
 ## Fixing check findings
 
 | Rule | What to do |
 |---|---|
 | `drift.packages`, `drift.collected`, `drift.tracking` | The code changed. Find out what the new SDK or data type does (`sdk_info`), update `data` in the YAML, regenerate pages and App Privacy answers. |
-| `sdk.unknown` | Not in the knowledge base. Read its `PrivacyInfo.xcprivacy` (in the package checkout) or the vendor's docs and add what it collects to `data.collected`. |
+| `flutter.lock` | Run `flutter pub get`, commit `pubspec.lock`, check again. |
+| `sdk.unknown` | Not in the knowledge base. For Flutter packages, skip pure Dart helpers and look into those that send data or wrap a native SDK. Read its `PrivacyInfo.xcprivacy` (in the package checkout) or the vendor's docs and add what it collects to `data.collected`. |
 | `sdk.yourData` | The SDK may send user content off the device (e.g. crash reports with breadcrumbs). Mention it in `privacyNotes`. |
 | `manifest.missing`, `manifest.reasons` | Add `PrivacyInfo.xcprivacy` to every target, with an approved reason for each required-reason API the target uses (UserDefaults → `CA92.1` for app-only use). |
 | `purpose.placeholder` | Write a specific `NS…UsageDescription`: what the permission is for, in the user's words. |

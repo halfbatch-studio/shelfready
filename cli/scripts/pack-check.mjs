@@ -5,7 +5,7 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REQUIRED = ["dist/cli.js", "dist/index.js", "knowledge/sdks/sentry-cocoa.yaml", "README.md", "LICENSE", "NOTICE", "package.json"];
+const REQUIRED = ["dist/cli.js", "dist/index.js", "knowledge/sdks/sentry-cocoa.yaml", "skills/shelfready/SKILL.md", "README.md", "LICENSE", "NOTICE", "package.json"];
 
 const dir = mkdtempSync(join(tmpdir(), "shelfready-pack-"));
 try {

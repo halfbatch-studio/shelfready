@@ -12,6 +12,7 @@
   "files": [
     "dist",
     "knowledge/sdks",
+    "skills",
     "README.md",
     "LICENSE",
     "NOTICE"
@@ -25,8 +26,8 @@
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p . --noEmit",
     "kb:import": "tsx scripts/kb-import.ts",
-    "prepack": "npm run build && cp ../README.md ../LICENSE ../NOTICE .",
-    "postpack": "rm -f README.md LICENSE NOTICE",
+    "prepack": "npm run build && cp ../README.md ../LICENSE ../NOTICE . && rm -rf skills && cp -R ../plugin/skills skills",
+    "postpack": "rm -rf README.md LICENSE NOTICE skills",
     "pack:check": "node scripts/pack-check.mjs"
   },
   "license": "Apache-2.0",

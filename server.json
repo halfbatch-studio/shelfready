@@ -6,12 +6,12 @@
   "repository": { "url": "https://github.com/halfbatch-studio/shelfready", "source": "github" },
   "websiteUrl": "https://shelfready.dev",
   "icons": [{ "src": "https://shelfready.dev/apple-touch-icon.png", "mimeType": "image/png", "sizes": ["180x180"] }],
-  "version": "0.6.0",
+  "version": "0.7.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "shelfready",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "transport": { "type": "stdio" },
       "packageArguments": [{ "type": "positional", "value": "mcp" }]
     }

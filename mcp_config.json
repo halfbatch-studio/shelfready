@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "shelfready@0.6.0",
+        "shelfready@0.7.0",
         "mcp"
       ]
     }

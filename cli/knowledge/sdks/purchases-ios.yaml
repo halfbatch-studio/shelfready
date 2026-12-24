@@ -4,6 +4,8 @@ aliases:
   - purchases-ios-spm
   - revenuecat
   - purchases
+  - purchases_flutter
+  - purchases_ui_flutter
 name: RevenueCat
 vendor: RevenueCat, Inc.
 repository: https://github.com/RevenueCat/purchases-ios

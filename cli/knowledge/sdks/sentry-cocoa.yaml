@@ -2,6 +2,8 @@
 identity: sentry-cocoa
 aliases:
   - sentry
+  - sentry-apple-binaries
+  - sentry_flutter
 name: Sentry
 vendor: Functional Software, Inc. (Sentry)
 repository: https://github.com/getsentry/sentry-cocoa

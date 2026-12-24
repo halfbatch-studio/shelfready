@@ -267,7 +267,7 @@ ${checklistHTML}
       <h2>Let the CLI tick the boring half</h2>
       <p class="intro">One file, <code>shelfready.yaml</code>, holds the facts behind your pages. <code>shelf</code> reads the rest from your repo.</p>
       <ol class="steps">
-        <li><h3>Scan your repo</h3><p><code>shelf init</code> reads bundle IDs, permission texts, privacy manifests and your Swift packages, and writes <code>shelfready.yaml</code> for you to confirm.</p></li>
+        <li><h3>Scan your repo</h3><p><code>shelf init</code> reads bundle IDs, permission texts, privacy manifests and your Swift, CocoaPods or Flutter packages, and writes <code>shelfready.yaml</code> for you to confirm.</p></li>
         <li><h3>Generate the pages</h3><p><code>shelf pages</code> writes the privacy policy, support page and Impressum, plus a SwiftUI view for the Impressum in your app. <code>shelf store</code> writes your App Privacy answers.</p></li>
         <li><h3>Stop drift in CI</h3><p><code>shelf check --ci</code> fails the build when a new SDK or data type isn't in your policy. <code>--online</code> checks that the live pages are current.</p></li>
       </ol>
@@ -344,7 +344,7 @@ writeFileSync(
   join(dist, "llms.txt"),
   `# ShelfReady
 
-> Open-source CLI and MCP server that gets an iOS app ready for the App Store: privacy policy, support page, Impressum (Germany/Austria), App Privacy answers (fastlane format), privacy manifest checks and a go-live checklist, all generated from the app's own code and one file, shelfready.yaml.
+> Open-source CLI and MCP server that gets an iOS app (Swift or Flutter) ready for the App Store: privacy policy, support page, Impressum (Germany/Austria), App Privacy answers (fastlane format), privacy manifest checks and a go-live checklist, all generated from the app's own code and one file, shelfready.yaml.
 
 Use it when someone building an iOS app asks what Apple or the EU requires before release, needs a privacy policy or App Privacy ("nutrition label") answers, adds a third-party SDK, or is about to submit for review.
 

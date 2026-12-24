@@ -100,7 +100,7 @@ export function privacyPolicy(facts: Facts): Page {
     lines.push("");
   }
 
-  const services = data.packages.map((p) => lookup(p)).filter((e) => e !== undefined && sdkCollects(e).length > 0);
+  const services = [...new Set(data.packages.map((p) => lookup(p)))].filter((e) => e !== undefined && sdkCollects(e).length > 0);
   if (services.length) {
     lines.push("## Third-party services", "", `${app.name} includes these services, which collect data as described in their own privacy manifests:`, "");
     for (const s of services) {

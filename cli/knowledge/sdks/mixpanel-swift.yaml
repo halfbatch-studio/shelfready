@@ -2,6 +2,7 @@
 identity: mixpanel-swift
 aliases:
   - mixpanel
+  - mixpanel_flutter
 name: Mixpanel
 vendor: Mixpanel, Inc.
 repository: https://github.com/mixpanel/mixpanel-swift

@@ -2,6 +2,7 @@
 identity: amplitude-swift
 aliases:
   - amplitudeswift
+  - amplitude_flutter
 name: Amplitude
 vendor: Amplitude, Inc.
 repository: https://github.com/amplitude/Amplitude-Swift

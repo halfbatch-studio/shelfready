@@ -2,6 +2,7 @@
 identity: bugsnag-cocoa
 aliases:
   - bugsnag
+  - bugsnag_flutter
 name: Bugsnag
 vendor: SmartBear Software (Bugsnag)
 repository: https://github.com/bugsnag/bugsnag-cocoa

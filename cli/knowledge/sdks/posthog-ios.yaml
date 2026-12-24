@@ -2,6 +2,7 @@
 identity: posthog-ios
 aliases:
   - posthog
+  - posthog_flutter
 name: PostHog
 vendor: PostHog Inc.
 repository: https://github.com/PostHog/posthog-ios

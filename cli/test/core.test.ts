@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "nod
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { build } from "plist";
+import { parse as parseYAML } from "yaml";
 import { appPrivacy, check, factsFromScan, parseBuildSettings, renderPages, scan, legalView } from "../src/index.js";
 
 function fixture(manifest: Record<string, unknown>, extra?: (root: string) => void) {
@@ -405,4 +406,83 @@ test("pages: Made with ShelfReady credit on policy and support, not Impressum, a
   facts.pages.credit = false;
   const off = byFile(facts);
   assert.doesNotMatch(off["privacy.md"]! + off["support.md"]!, /Made with/);
+});
+
+const LOCK = `packages:
+  firebase_core: {dependency: "direct main", source: hosted, version: "3.6.0"}
+  firebase_crashlytics: {dependency: "direct main", source: hosted, version: "4.1.3"}
+  firebase_analytics: {dependency: "direct main", source: hosted, version: "11.3.3"}
+  provider: {dependency: "direct main", source: hosted, version: "6.1.2"}
+  google_sign_in_ios: {dependency: transitive, source: hosted, version: "5.7.8"}
+  collection: {dependency: transitive, source: hosted, version: "1.19.0"}
+  mocktail: {dependency: "direct dev", source: hosted, version: "1.0.4"}
+  flutter: {dependency: "direct main", source: sdk, version: "0.0.0"}
+`;
+const PUBSPEC = "name: demo\ndependencies:\n  flutter:\n    sdk: flutter\n  sentry_flutter: ^8.0.0\n  provider: ^6.0.0\ndev_dependencies:\n  mocktail: ^1.0.0\n";
+const noData = { NSPrivacyTracking: false, NSPrivacyCollectedDataTypes: [], NSPrivacyAccessedAPITypes: [] };
+
+test("Flutter: pubspec.lock packages, known SDKs reach the policy once, helpers share one warning", () => {
+  const root = fixture(noData, (r) => {
+    writeFileSync(join(r, "pubspec.yaml"), PUBSPEC);
+    writeFileSync(join(r, "pubspec.lock"), LOCK);
+    mkdirSync(join(r, "ios"));
+    writeFileSync(join(r, "ios/Podfile.lock"), "PODS:\n  - firebase_core (3.6.0):\n    - Flutter\n  - Flutter (1.0.0)\n");
+  });
+  try {
+    const s = scan(root);
+    assert.deepEqual(s.packages.map((p) => p.identity), ["firebase_analytics", "firebase_core", "firebase_crashlytics", "google_sign_in_ios", "provider"]);
+    assert.deepEqual(s.flutter, { pubspec: "pubspec.yaml", locked: true });
+    const facts = factsFromScan(s, { country: "US", email: "a@b.c" });
+    const policy = renderPages(facts)[0]!.markdown;
+    assert.equal(policy.match(/\*\*Firebase\*\*/g)?.length, 1);
+    assert.match(policy, /\*\*Google Sign-In\*\*/);
+    const unknown = check(facts, s).filter((f) => f.rule === "sdk.unknown").map((f) => f.message);
+    assert.equal(unknown.length, 2);
+    assert.ok(unknown.some((m) => /not in ShelfReady's knowledge base: provider\./.test(m)), unknown.join("\n"));
+    assert.ok(unknown.some((m) => m.startsWith("firebase_analytics:")), "analytics gets its own warning");
+    assert.ok(!check(facts, s).some((f) => f.rule === "flutter.lock"));
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("Flutter: without pubspec.lock, direct dependencies count and check warns; workspace locks are found", () => {
+  const root = fixture(noData, (r) => {
+    mkdirSync(join(r, "app"));
+    writeFileSync(join(r, "app/pubspec.yaml"), PUBSPEC);
+  });
+  try {
+    const s = scan(root);
+    assert.deepEqual(s.packages.map((p) => p.identity), ["provider", "sentry_flutter"]);
+    assert.ok(check(factsFromScan(s, { country: "US", email: "a@b.c" }), s).some((f) => f.rule === "flutter.lock"));
+    writeFileSync(join(root, "pubspec.lock"), LOCK);
+    assert.deepEqual(scan(root).flutter, { pubspec: "app/pubspec.yaml", locked: true });
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("Flutter: a Dart LegalView or link counts as the in-app Impressum", () => {
+  const root = fixture(noData, (r) => {
+    writeFileSync(join(r, "pubspec.yaml"), PUBSPEC);
+    writeFileSync(join(r, "pubspec.lock"), LOCK);
+  });
+  try {
+    const facts = factsFromScan(scan(root), { country: "DE", email: "a@b.c", trader: true, name: "Max Muster" });
+    const legal = () => check(facts, scan(root)).find((f) => f.rule === "impressum.legalView");
+    assert.match(legal()!.message, /LegalView widget/);
+    writeFileSync(join(root, "legal.dart"), "class LegalView extends StatelessWidget {}\n");
+    assert.equal(legal(), undefined);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test("knowledge base: every alias in sources.yaml is in the generated entry", () => {
+  const dir = new URL("../knowledge/", import.meta.url);
+  const sources = parseYAML(readFileSync(new URL("sources.yaml", dir), "utf8")) as { identity: string; aliases?: string[] }[];
+  for (const s of sources) {
+    const entry = parseYAML(readFileSync(new URL(`sdks/${s.identity}.yaml`, dir), "utf8")) as { aliases?: string[] };
+    assert.deepEqual(entry.aliases, s.aliases, s.identity);
+  }
 });

@@ -3,6 +3,7 @@ identity: adaptysdk-ios
 aliases:
   - adapty
   - adaptyui
+  - adapty_flutter
 name: Adapty
 vendor: Adapty Tech Inc.
 repository: https://github.com/adaptyteam/AdaptySDK-iOS

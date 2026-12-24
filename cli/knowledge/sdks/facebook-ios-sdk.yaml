@@ -7,6 +7,8 @@ aliases:
   - fbaemkit
   - fbsdkcorekit_basics
   - facebookcore
+  - flutter_facebook_auth
+  - facebook_app_events
 name: Facebook SDK
 vendor: Meta Platforms, Inc.
 repository: https://github.com/facebook/facebook-ios-sdk

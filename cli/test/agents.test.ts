@@ -38,3 +38,13 @@ test("agents note: prefers AGENTS.md when both exist", () => {
   assert.equal(readFileSync(join(root, "CLAUDE.md"), "utf8"), "x\n");
   rmSync(root, { recursive: true });
 });
+
+test("agents note: uses GEMINI.md when it's the only agent file", () => {
+  const root = repo();
+  writeFileSync(join(root, "GEMINI.md"), "# Notes\n");
+  const r = addAgentsNote(root);
+  assert.equal(r.action, "appended");
+  assert.equal(r.file, join(root, "GEMINI.md"));
+  assert.ok(!existsSync(join(root, "AGENTS.md")));
+  rmSync(root, { recursive: true });
+});

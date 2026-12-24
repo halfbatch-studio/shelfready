@@ -143,9 +143,22 @@ test("plugin: version and MCP pin match the npm package", () => {
   const args: string[] = JSON.parse(readFileSync(join(cliDir, "../plugin/.mcp.json"), "utf8")).mcpServers.shelfready.args;
   assert.equal(plugin, pkg, "plugin/.claude-plugin/plugin.json version");
   assert.ok(args.includes(`shelfready@${pkg}`), `plugin/.mcp.json should run shelfready@${pkg}, has ${args.join(" ")}`);
+  for (const file of ["gemini-extension.json", ".antigravity-plugin/plugin.json"]) {
+    assert.equal(JSON.parse(readFileSync(join(cliDir, "..", file), "utf8")).version, pkg, `${file} version`);
+  }
+  for (const file of ["gemini-extension.json", "mcp_config.json"]) {
+    const pin: string[] = JSON.parse(readFileSync(join(cliDir, "..", file), "utf8")).mcpServers.shelfready.args;
+    assert.ok(pin.includes(`shelfready@${pkg}`), `${file} should run shelfready@${pkg}, has ${pin.join(" ")}`);
+  }
   const server = JSON.parse(readFileSync(join(cliDir, "../server.json"), "utf8"));
   assert.equal(server.version, pkg, "server.json version");
   assert.equal(server.packages[0].version, pkg, "server.json package version");
   assert.equal(server.name, JSON.parse(readFileSync(join(cliDir, "package.json"), "utf8")).mcpName, "server.json name = package.json mcpName");
   assert.ok(server.description.length <= 100, "MCP registry descriptions are limited to 100 characters");
+});
+
+// Gemini CLI and Antigravity only load skills from skills/ at the repo root; Claude Code and Xcode install plugin/ alone.
+test("skill: the root copy for Gemini CLI and Antigravity matches the plugin's", () => {
+  const read = (p: string) => readFileSync(join(cliDir, "..", p, "shelfready/SKILL.md"), "utf8");
+  assert.equal(read("skills"), read("plugin/skills"), "Run `npm run sync:skill` in cli/ after editing plugin/skills/shelfready/SKILL.md");
 });

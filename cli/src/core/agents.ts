@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 const MARKER = "<!-- shelfready -->";
 
-/** The note every coding agent in the repo reads (AGENTS.md, or CLAUDE.md when that's what the repo uses). */
+/** The note every coding agent in the repo reads (AGENTS.md, or CLAUDE.md or GEMINI.md when that's what the repo uses). */
 export const AGENTS_NOTE = `${MARKER}
 ## App Store release (ShelfReady)
 
@@ -19,11 +19,10 @@ export interface AgentsNoteResult {
   action: "created" | "appended" | "present";
 }
 
-/** Which file gets the note: AGENTS.md if present, else CLAUDE.md if present, else a new AGENTS.md. */
+/** Which file gets the note: the first of AGENTS.md, CLAUDE.md and GEMINI.md that exists, else a new AGENTS.md. */
 export function agentsNoteFile(root: string): string {
-  const agents = join(root, "AGENTS.md");
-  const claude = join(root, "CLAUDE.md");
-  return existsSync(agents) || !existsSync(claude) ? agents : claude;
+  const files = ["AGENTS.md", "CLAUDE.md", "GEMINI.md"].map((f) => join(root, f));
+  return files.find((f) => existsSync(f)) ?? files[0]!;
 }
 
 /** Add the ShelfReady note once. Idempotent: does nothing if the note is already there. */

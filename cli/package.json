@@ -25,6 +25,7 @@
     "dev": "tsx src/cli.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc -p . --noEmit",
+    "sync:skill": "rm -rf ../skills && cp -R ../plugin/skills ../skills",
     "kb:import": "tsx scripts/kb-import.ts",
     "prepack": "npm run build && cp ../README.md ../LICENSE ../NOTICE . && rm -rf skills && cp -R ../plugin/skills skills",
     "postpack": "rm -rf README.md LICENSE NOTICE skills",

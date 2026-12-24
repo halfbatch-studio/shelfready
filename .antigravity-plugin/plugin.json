@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "shelfready",
+  "displayName": "ShelfReady",
+  "version": "0.6.0",
+  "description": "Get an iOS app ready for the App Store: privacy policy, support page, App Privacy answers and a go-live checklist, generated from the app's own code.",
+  "logo": ".antigravity-plugin/logo.png",
+  "author": {
+    "name": "Half Batch",
+    "email": "hello@shelfready.dev",
+    "url": "https://shelfready.dev"
+  },
+  "suggestedPrompts": [
+    "Get this app ready for the App Store.",
+    "What do my SDKs collect, and what do I put in App Privacy?",
+    "Check my live App Store listing."
+  ],
+  "homepage": "https://shelfready.dev",
+  "repository": "https://github.com/halfbatch-studio/shelfready",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ios",
+    "app-store",
+    "privacy-policy",
+    "privacy-manifest",
+    "impressum",
+    "gdpr",
+    "mcp"
+  ]
+}

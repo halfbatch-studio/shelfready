@@ -68,7 +68,7 @@ program
   .addOption(new Option("--voice <voice>", "how pages speak: I (solo) or we (team)").choices(["I", "we"]).default("we"))
   .option("--base-url <url>", "where the pages will live, e.g. https://example.com/myapp/")
   .option("--force", "overwrite an existing shelfready.yaml")
-  .option("--agents-note", "add a ShelfReady note to AGENTS.md (or CLAUDE.md) without asking")
+  .option("--agents-note", "add a ShelfReady note to AGENTS.md (or CLAUDE.md or GEMINI.md) without asking")
   .option("--no-agents-note", "don't add the note and don't ask")
   .action(async (path: string, o: { country: string; email: string; brand?: string; publisher?: string; trader?: boolean; phone?: string; voice: "I" | "we"; baseUrl?: string; force?: boolean; agentsNote?: boolean }) => {
     const out = factsPath(path);
@@ -146,7 +146,7 @@ program
 
 program
   .command("agents")
-  .description("Add a short ShelfReady note to AGENTS.md (or CLAUDE.md), so coding agents in this repo run the checks before a release.")
+  .description("Add a short ShelfReady note to AGENTS.md (or CLAUDE.md or GEMINI.md), so coding agents in this repo run the checks before a release.")
   .argument("[path]", "app repository", ".")
   .action((path: string) => reportAgentsNote(addAgentsNote(path)));
 

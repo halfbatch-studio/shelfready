@@ -4,6 +4,8 @@
 
 - Xcode 27: install ShelfReady as a plug-in from its repo URL, or with the "Add to Xcode" button on shelfready.dev. It's the same skill and MCP server as the Claude Code plugin.
 - The npm package now includes the agent skill, so `npx skills sync` can link it from `node_modules`.
+- Gemini CLI extension and Antigravity plugin: the same skill and MCP server, installed from the repo URL.
+- `shelf agents` and `shelf init` add their note to `GEMINI.md` when that's the only agent file in the repo.
 
 ## 0.6.0 (2026-12-13)
 

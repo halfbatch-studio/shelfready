@@ -1,0 +1,15 @@
+{
+  "name": "shelfready",
+  "version": "0.6.0",
+  "description": "Get an iOS app ready for the App Store: privacy policy, support page, App Privacy answers and a go-live checklist, generated from the app's own code.",
+  "mcpServers": {
+    "shelfready": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "shelfready@0.6.0",
+        "mcp"
+      ]
+    }
+  }
+}

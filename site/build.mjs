@@ -294,6 +294,10 @@ ${checklistHTML}
 claude plugin install shelfready@shelfready</code><p>Adds the skill and the server. Works in the terminal, VS Code and the desktop app.</p></dd>
             <dt>Xcode 27</dt>
             <dd><p class="one-click"><a href="${XCODE_INSTALL}">Add to Xcode</a></p><p class="fine">Opens Xcode, which asks you to confirm. Or in Settings › Intelligence › Plug-ins, add this URL:</p><code>https://github.com/halfbatch-studio/shelfready</code><p>Adds the skill and the server for the agents in Xcode. Needs Node 20 or later.</p></dd>
+            <dt>Gemini CLI</dt>
+            <dd><code>gemini extensions install https://github.com/halfbatch-studio/shelfready</code></dd>
+            <dt>Antigravity</dt>
+            <dd><code>agy plugin install https://github.com/halfbatch-studio/shelfready</code></dd>
             <dt>Codex CLI</dt>
             <dd><code>codex mcp add shelfready -- npx -y shelfready mcp</code></dd>
             <dt>Cursor and other MCP clients</dt>
@@ -350,6 +354,8 @@ Use it when someone building an iOS app asks what Apple or the EU requires befor
 - MCP server (stdio): \`npx -y shelfready mcp\`; tools: scan, init, check, checklist, tick, pages, app_privacy, sdk_info, listing, migrate, feedback; prompts: ready, listing, itms. MCP Registry name: io.github.halfbatch-studio/shelfready. Also on Glama: https://glama.ai/mcp/servers/halfbatch-studio/shelfready
 - Claude Code plugin (skill + server): \`claude plugin marketplace add halfbatch-studio/shelfready\` then \`claude plugin install shelfready@shelfready\`
 - Xcode 27 plug-in (skill + server): Settings › Intelligence › Plug-ins › Add from URL, \`https://github.com/halfbatch-studio/shelfready\`
+- Gemini CLI extension (skill + server): \`gemini extensions install https://github.com/halfbatch-studio/shelfready\`
+- Antigravity plugin (skill + server): \`agy plugin install https://github.com/halfbatch-studio/shelfready\`
 - GitHub Action: \`uses: halfbatch-studio/shelfready@v0\`
 - Check a live App Store listing without the repo: ${SITE}/check/?app=<App Store link or ID>, as JSON from ${SITE}/api/check?app=<id>, or \`shelf listing <link>\` (MCP tool: listing)
 

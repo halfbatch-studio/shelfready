@@ -115,7 +115,7 @@ export const TOOLS: Tool[] = [
         voice: { type: "string", enum: ["I", "we"], description: "How pages speak: I (solo developer) or we (team)." },
         baseUrl: str("Where the pages will live, e.g. https://example.com/myapp/"),
         force: bool("Overwrite an existing shelfready.yaml."),
-        agentsNote: bool("Also add a short ShelfReady note to AGENTS.md (or CLAUDE.md, if the repo uses that) so coding agents run the checks before a release. Ask the developer first."),
+        agentsNote: bool("Also add a short ShelfReady note to AGENTS.md (or CLAUDE.md or GEMINI.md, if the repo uses that) so coding agents run the checks before a release. Ask the developer first."),
       },
       required: ["country", "email"],
     },

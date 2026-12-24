@@ -45,7 +45,7 @@ shelf checklist --online                      # what's left before you submit
 | `shelf migrate` | Updates `shelfready.yaml` to the current schema, keeping your comments and style |
 | `shelf listing` | Checks an app that's already live, from its App Store link alone: privacy policy and support page load, the policy has a contact and a date, EU trader details, an Impressum for German and Austrian traders, and whether the privacy label covers the SDKs the policy names. Also on the web at [shelfready.dev/check](https://shelfready.dev/check/) |
 | `shelf feedback` | Answer two anonymous questions (what hosted ShelfReady would be worth, which store next) or get a prefilled GitHub link for an idea, a missing SDK or a wrong result. Sends nothing unless you answer |
-| `shelf agents` | Adds a short note to `AGENTS.md` (or `CLAUDE.md`) so coding agents in the repo run the checks before a release; `shelf init` offers it |
+| `shelf agents` | Adds a short note to `AGENTS.md` (or `CLAUDE.md` or `GEMINI.md`) so coding agents in the repo run the checks before a release; `shelf init` offers it |
 | `shelf mcp` | Runs the MCP server on stdio, so Claude and other agents can use all of the above |
 
 ## Use with your coding agent
@@ -68,6 +68,20 @@ https://github.com/halfbatch-studio/shelfready
 ```
 
 The server runs through `npx`, so your Mac needs Node 20 or later.
+
+**Gemini CLI:**
+
+```sh
+gemini extensions install https://github.com/halfbatch-studio/shelfready
+```
+
+**Antigravity:**
+
+```sh
+agy plugin install https://github.com/halfbatch-studio/shelfready
+```
+
+Both add the skill and the server.
 
 **Codex CLI:**
 
@@ -134,7 +148,8 @@ cli/        the `shelf` CLI and its core library (TypeScript), tests, SDK knowle
 site/       shelfready.dev, generated from the same checklist items as the CLI
 examples/   real configs and output
 action.yml  the GitHub Action
-plugin/     the Claude Code plugin: skill and MCP server config
+plugin/     the Claude Code and Xcode plugin: skill and MCP server config
+skills/     copy of the plugin's skill for Gemini CLI and Antigravity
 ```
 
 ## License

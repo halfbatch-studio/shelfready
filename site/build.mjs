@@ -13,6 +13,8 @@ import { finalizeMeta } from "./meta.mjs";
 const SITE = "https://shelfready.dev";
 // One-click MCP install links (Cursor: base64 JSON config; VS Code: URL-encoded JSON with a name).
 const MCP_CONFIG = { command: "npx", args: ["-y", "shelfready", "mcp"] };
+// Xcode 27 installs plug-ins from a Git URL; it reads .claude-plugin/marketplace.json at the repo root.
+const XCODE_INSTALL = `xcode://agent-plugin-clone?repo=${encodeURIComponent("https://github.com/halfbatch-studio/shelfready")}`;
 const CURSOR_INSTALL = `cursor://anysphere.cursor-deeplink/mcp/install?name=shelfready&config=${Buffer.from(JSON.stringify(MCP_CONFIG)).toString("base64")}`;
 const VSCODE_INSTALL = `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: "shelfready", ...MCP_CONFIG }))}`;
 
@@ -277,7 +279,7 @@ ${checklistHTML}
       <div class="agents">
         <div>
           <h2>Or hand it to your coding agent</h2>
-          <p class="intro">Building with Claude Code, Codex or Cursor? ShelfReady comes with an MCP server and a skill, so the agent that wrote your app can get it on the shelf.</p>
+          <p class="intro">Building with Xcode, Claude Code, Codex or Cursor? ShelfReady comes with an MCP server and a skill, so the agent that wrote your app can get it on the shelf.</p>
           <p class="ask">Get this app ready for the App Store.</p>
           <ul class="does">
             <li>It scans your repo and tells you what it found.</li>
@@ -290,6 +292,8 @@ ${checklistHTML}
             <dt>Claude Code</dt>
             <dd><code>claude plugin marketplace add halfbatch-studio/shelfready
 claude plugin install shelfready@shelfready</code><p>Adds the skill and the server. Works in the terminal, VS Code and the desktop app.</p></dd>
+            <dt>Xcode 27</dt>
+            <dd><p class="one-click"><a href="${XCODE_INSTALL}">Add to Xcode</a></p><p class="fine">Opens Xcode, which asks you to confirm. Or in Settings › Intelligence › Plug-ins, add this URL:</p><code>https://github.com/halfbatch-studio/shelfready</code><p>Adds the skill and the server for the agents in Xcode. Needs Node 20 or later.</p></dd>
             <dt>Codex CLI</dt>
             <dd><code>codex mcp add shelfready -- npx -y shelfready mcp</code></dd>
             <dt>Cursor and other MCP clients</dt>
@@ -345,6 +349,7 @@ Use it when someone building an iOS app asks what Apple or the EU requires befor
 - CLI: \`brew install halfbatch-studio/tap/shelfready\` or \`npm install -g shelfready\` (commands: \`shelf scan|init|pages|store|check|checklist|listing|agents|migrate|feedback|mcp\`)
 - MCP server (stdio): \`npx -y shelfready mcp\`; tools: scan, init, check, checklist, tick, pages, app_privacy, sdk_info, listing, migrate, feedback; prompts: ready, listing, itms. MCP Registry name: io.github.halfbatch-studio/shelfready. Also on Glama: https://glama.ai/mcp/servers/halfbatch-studio/shelfready
 - Claude Code plugin (skill + server): \`claude plugin marketplace add halfbatch-studio/shelfready\` then \`claude plugin install shelfready@shelfready\`
+- Xcode 27 plug-in (skill + server): Settings › Intelligence › Plug-ins › Add from URL, \`https://github.com/halfbatch-studio/shelfready\`
 - GitHub Action: \`uses: halfbatch-studio/shelfready@v0\`
 - Check a live App Store listing without the repo: ${SITE}/check/?app=<App Store link or ID>, as JSON from ${SITE}/api/check?app=<id>, or \`shelf listing <link>\` (MCP tool: listing)
 

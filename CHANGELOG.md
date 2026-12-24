@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Xcode 27: install ShelfReady as a plug-in from its repo URL, or with the "Add to Xcode" button on shelfready.dev. It's the same skill and MCP server as the Claude Code plugin.
+- The npm package now includes the agent skill, so `npx skills sync` can link it from `node_modules`.
+
 ## 0.6.0 (2026-12-13)
 
 - The privacy policy and support page end with a small "Made with ShelfReady" line linking to shelfready.dev. Set `pages.credit: false` in shelfready.yaml to leave it out; the Impressum never has it. `shelf pages` and the MCP `pages` tool say so when they write the pages.

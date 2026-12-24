@@ -61,6 +61,14 @@ claude plugin install shelfready@shelfready
 
 Then ask: "get this app ready for the App Store".
 
+**Xcode 27** (Claude Agent, Codex or Gemini inside Xcode): use the **Add to Xcode** button at [shelfready.dev/#agents](https://shelfready.dev/#agents), or open Xcode › Settings › Intelligence › Plug-ins, choose Add Plug-in › Add from URL and enter:
+
+```
+https://github.com/halfbatch-studio/shelfready
+```
+
+The server runs through `npx`, so your Mac needs Node 20 or later.
+
 **Codex CLI:**
 
 ```sh
@@ -81,7 +89,7 @@ Tools: `scan`, `init`, `check`, `checklist`, `tick`, `pages`, `app_privacy`, `li
 
 Prompts, shown as commands in clients that support them (in Claude Code: `/mcp__shelfready__ready`): `ready` walks through the whole go-live, `listing` checks a live App Store link, `itms` fixes an ITMS-91053 or ITMS-91061 email from Apple. The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.halfbatch-studio/shelfready`.
 
-The skill, [`plugin/skills/shelfready/SKILL.md`](plugin/skills/shelfready/SKILL.md), follows the open Agent Skills format: copy the folder into any agent that reads skills, or upload it to claude.ai.
+The skill, [`plugin/skills/shelfready/SKILL.md`](plugin/skills/shelfready/SKILL.md), follows the open Agent Skills format: copy the folder into any agent that reads skills, or upload it to claude.ai. The npm package includes it too: in a project that has `shelfready` as a dev dependency, `npx skills sync` links it for your agents.
 
 ### Try it on Glama
 

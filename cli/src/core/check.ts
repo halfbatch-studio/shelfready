@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { appPrivacy } from "./appPrivacy.js";
-import { factsFromScan, isCompany, needsImpressum, pageURL, type Facts } from "./facts.js";
+import { factsFromScan, missingTraderFacts, needsImpressum, pageURL, type Facts } from "./facts.js";
 import { PUB, type ScanResult } from "./scan.js";
 import { CURRENT_VERSION } from "./migrate.js";
 import { lookup, sdkCollects } from "./knowledge.js";
@@ -83,10 +83,7 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
   // Publisher and pages
   if (!p.email) add("error", "publisher.email", "A public contact email is required on the support page.");
   if (!facts.pages.baseURL) add("warn", "pages.baseURL", "pages.baseURL is empty: set where the pages will live before publishing.");
-  if (p.trader) {
-    if (!p.name) add("error", "trader.name", "Traders must give a legal name.");
-    if (!p.address.street || !p.address.city) add("error", "trader.address", "Traders must give a business address (never a home address).");
-  }
+  for (const m of missingTraderFacts(facts)) add("error", m.rule, m.message);
   if (needsImpressum(facts)) {
     const howToShow = scan.flutter
       ? "add a LegalView widget with the text of the generated Impressum page and open it from your settings screen."
@@ -95,12 +92,7 @@ export function check(facts: Facts, scan: ScanResult, opts: { fileVersion?: numb
     if (p.trader) {
       // Paid apps: the Impressum should work offline, so the text belongs in the app.
       if (inApp !== "legalView") add("error", "impressum.legalView", `DE/AT traders should show the full Impressum inside the app (it must work offline), not only a link: ${howToShow}`);
-      if (!p.phone?.trim() && !p.contactURL?.trim()) add("error", "trader.contact", "Add a second fast contact channel besides email: publisher.phone or publisher.contactURL.");
       if (!p.vatId?.trim()) add("warn", "trader.vatId", "No publisher.vatId. Add your USt-IdNr. or Wirtschafts-ID if you have one.");
-      if (isCompany(facts)) {
-        if (!p.representative?.trim()) add("error", "trader.representative", `${p.legalForm}: name the managing director(s) in publisher.representative.`);
-        if (!p.register?.court?.trim() || !p.register?.number?.trim()) add("error", "trader.register", `${p.legalForm}: add publisher.register.court and publisher.register.number.`);
-      }
     } else if (!inApp) {
       add("warn", "impressum.inApp", `The app neither shows a LegalView nor links to the Impressum: add a link, or ${howToShow}`);
     }

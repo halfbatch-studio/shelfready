@@ -87,6 +87,22 @@ export function isCompany(facts: Facts): boolean {
   return form !== "" && !["einzelunternehmen", "einzelunternehmer", "sole trader", "freiberufler"].includes(form);
 }
 
+/** Details an EU trader's pages must show and shelfready.yaml doesn't have yet. Used by `check` and before publishing. */
+export function missingTraderFacts(facts: Facts): { rule: string; message: string }[] {
+  const p = facts.publisher;
+  const out: { rule: string; message: string }[] = [];
+  if (!p.trader) return out;
+  if (!p.name) out.push({ rule: "trader.name", message: "Traders must give a legal name." });
+  if (!p.address.street || !p.address.city) out.push({ rule: "trader.address", message: "Traders must give a business address (never a home address)." });
+  if (!needsImpressum(facts)) return out;
+  if (!p.phone?.trim() && !p.contactURL?.trim()) out.push({ rule: "trader.contact", message: "Add a second fast contact channel besides email: publisher.phone or publisher.contactURL." });
+  if (isCompany(facts)) {
+    if (!p.representative?.trim()) out.push({ rule: "trader.representative", message: `${p.legalForm}: name the managing director(s) in publisher.representative.` });
+    if (!p.register?.court?.trim() || !p.register?.number?.trim()) out.push({ rule: "trader.register", message: `${p.legalForm}: add publisher.register.court and publisher.register.number.` });
+  }
+  return out;
+}
+
 /**
  * The lines of a trader's Impressum, shared by the web page and the in-app LegalView so they never differ.
  * Draft based on § 5 DDG; not legal advice.

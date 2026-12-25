@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `shelf publish --hosted` (invite-only beta): publishes the privacy policy, support page and Impressum to `<app>.shelfready.dev`. Only what the pages show is sent. It stops when shelfready.yaml doesn't match the app's SDKs, or trader details are missing; `--dry-run` prints the pages without sending anything. Needs `SHELFREADY_TOKEN`.
+- Removed the `shelf login` placeholder, which never did anything.
+
 ## 0.7.0 (2026-12-24)
 
 - Xcode 27: install ShelfReady as a plug-in from its repo URL, or with the "Add to Xcode" button on shelfready.dev. It's the same skill and MCP server as the Claude Code plugin.

@@ -29,3 +29,9 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Hosted pages
+        if: matrix.node == 24
+        working-directory: hosted
+        run: |
+          npm ci
+          npm test

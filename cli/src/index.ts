@@ -12,3 +12,4 @@ export * from "./core/knowledge.js";
 export * from "./core/agents.js";
 export * from "./core/listing.js";
 export * from "./core/feedback.js";
+export * from "./core/hosted.js";

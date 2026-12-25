@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { createRequire } from "node:module";
 import { Command, Option } from "commander";
-import { addAgentsNote, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, CREDIT_NOTE, readFacts, scan } from "./index.js";
+import { addAgentsNote, feedbackLinks, POLL_OPTIONS, POLL_QUESTIONS, sendPoll, agentsNoteFile, type AgentsNoteResult, appPrivacy, check, checklist, checklistMarkdown, checklistSummary, checkOnline, CURRENT_VERSION, checkListing, knowledgeBase, setTicks, factsToYAML, initFacts, legalView, migrateFile, pageFiles, CREDIT_NOTE, readFacts, scan, hostedPages, hostedPayload, publishHosted, readHosted } from "./index.js";
 
 const program = new Command()
   .name("shelf")
@@ -330,17 +330,47 @@ program
     await serveStdio();
   });
 
-for (const [name, what] of [
-  ["publish", "Publish pages to GitHub Pages or shelfready.dev."],
-  ["login", "Sign in to shelfready.dev (device flow)."],
-] as const) {
-  program
-    .command(name)
-    .description(`${what} (not built yet)`)
-    .action(() => {
-      console.log(`\`shelf ${name}\` isn't built yet. See docs/roadmap.md.`);
+program
+  .command("publish")
+  .description("Publish the privacy policy, support page and Impressum to your address on shelfready.dev (invite-only beta).")
+  .argument("[path]", "app repository", ".")
+  .option("--hosted", "publish to <app>.shelfready.dev; needs SHELFREADY_TOKEN")
+  .option("--dry-run", "print the pages without sending anything")
+  .action(async (path: string, o: { hosted?: boolean; dryRun?: boolean }) => {
+    if (!o.hosted) {
+      console.error("Say where: `shelf publish --hosted` puts the pages on shelfready.dev. To host them yourself, use `shelf pages`.");
       process.exit(2);
-    });
-}
+    }
+    const { facts, fileVersion } = requireLoaded(path);
+    // A policy that leaves out an SDK is worse than a late one, so drift stops the publish.
+    const drift = check(facts, scan(path), { fileVersion }).filter((f) => f.level === "error" && f.rule.startsWith("drift."));
+    if (drift.length) {
+      console.error("Not published: shelfready.yaml doesn't match the app.");
+      for (const f of drift) console.error(`  ✗ ${f.rule}: ${f.message}`);
+      process.exit(1);
+    }
+    if (o.dryRun) {
+      const { facts: clean, problems } = readHosted(JSON.parse(JSON.stringify(hostedPayload(facts))));
+      for (const p of hostedPages(clean, "https://your-app.shelfready.dev/")) console.log(`=== /${p.path} ===\n${p.markdown}`);
+      for (const p of problems) console.error(`✗ ${p}`);
+      console.log("(dry run, nothing sent)");
+      if (problems.length) process.exitCode = 1;
+      return;
+    }
+    try {
+      const token = process.env.SHELFREADY_TOKEN?.trim();
+      const endpoint = process.env.SHELFREADY_API?.trim();
+      const r = await publishHosted(facts, { fetch, ...(token ? { token } : {}), ...(endpoint ? { endpoint } : {}) });
+      console.log(r.changed ? `Published version ${r.version}:` : `No changes: version ${r.version} is already live:`);
+      for (const p of r.pages) console.log(`  ${p.url}`);
+      for (const n of r.notes) console.log(`! ${n}`);
+      if (facts.pages.baseURL.replace(/\/?$/, "/") !== r.url) {
+        console.log(`Next: set pages.baseURL to ${r.url} in shelfready.yaml, so the in-app links and \`shelf check --online\` use these pages.`);
+      }
+    } catch (e) {
+      console.error(e instanceof Error ? e.message : String(e));
+      process.exit(1);
+    }
+  });
 
 await program.parseAsync();

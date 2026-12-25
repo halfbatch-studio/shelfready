@@ -1,0 +1,21 @@
+{
+  "name": "hosted",
+  "version": "1.0.0",
+  "description": "Hosted legal pages on *.shelfready.dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && wrangler deploy --env=\"\" --dry-run --outdir .bundle && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply shelfready-pages --local --env local && wrangler dev --env local",
+    "app": "node scripts/app.mjs"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "markdown-it": "^14.4.0"
+  },
+  "devDependencies": {
+    "miniflare": "^4.20260730.0",
+    "wrangler": "^4.177.0"
+  }
+}

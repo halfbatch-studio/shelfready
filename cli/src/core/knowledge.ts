@@ -29,17 +29,23 @@ export interface KnowledgeEntry {
 
 let cache: KnowledgeEntry[] | undefined;
 
+/** Use these entries instead of reading the bundled files. For the hosted Worker, which has no package folder on disk. */
+export function useKnowledgeBase(entries: KnowledgeEntry[]): void {
+  cache = entries;
+}
+
 /** The bundled knowledge base (knowledge/sdks/*.yaml next to the package). */
-export function knowledgeBase(dir = join(dirname(fileURLToPath(import.meta.url)), "../../knowledge/sdks")): KnowledgeEntry[] {
-  if (cache && arguments.length === 0) return cache;
+export function knowledgeBase(dir?: string): KnowledgeEntry[] {
+  if (cache && dir === undefined) return cache;
+  const from = dir ?? join(dirname(fileURLToPath(import.meta.url)), "../../knowledge/sdks");
   let files: string[] = [];
   try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".yaml"));
+    files = readdirSync(from).filter((f) => f.endsWith(".yaml"));
   } catch {
     return [];
   }
-  const entries = files.map((f) => parse(readFileSync(join(dir, f), "utf8")) as KnowledgeEntry);
-  if (arguments.length === 0) cache = entries;
+  const entries = files.map((f) => parse(readFileSync(join(from, f), "utf8")) as KnowledgeEntry);
+  if (dir === undefined) cache = entries;
   return entries;
 }
 

@@ -1,0 +1,27 @@
+// Hosted legal pages: <app>.shelfready.dev, plus api.shelfready.dev for `shelf publish --hosted`.
+// Separate from the Worker in /site, so a mistake in one can't take down the other. Setup steps: README.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "shelfready-pages",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  // The CLI core this Worker shares imports node:fs, although nothing here reads files.
+  "compatibility_flags": ["nodejs_compat"],
+  // Subdomains only: the apex shelfready.dev stays with the site Worker. Needs a proxied wildcard DNS record.
+  "routes": [{ "pattern": "*.shelfready.dev/*", "zone_name": "shelfready.dev" }],
+  "vars": { "BASE_HOST": "shelfready.dev" },
+  // Replace the ID with the one printed by `npx wrangler d1 create shelfready-pages`. It isn't a secret.
+  "d1_databases": [{ "binding": "DB", "database_name": "shelfready-pages", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  // Publish calls per IP per minute.
+  "ratelimits": [{ "name": "PUBLISH_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
+  "workers_dev": false,
+  "preview_urls": false,
+  // `npm run dev`: without routes, because wrangler would otherwise rewrite every local address to the production host.
+  "env": {
+    "local": {
+      "routes": [],
+      "vars": { "BASE_HOST": "localhost" },
+      "d1_databases": [{ "binding": "DB", "database_name": "shelfready-pages", "database_id": "local", "migrations_dir": "migrations" }]
+    }
+  }
+}
